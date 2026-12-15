@@ -1,4 +1,4 @@
-## Escapa del Boyberry 2.0.0
+## Escapa del Boyberry 2.0.1
 
 - Carreras más densas en Normal y Ranked, con obstáculos móviles señalizados y recorridos laterales verificados.
 - Ranked local con siete ligas, 19 rivales por división, Entrenamiento, temporadas, historial y recompensas conmemorativas.

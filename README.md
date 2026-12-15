@@ -1,6 +1,6 @@
 # Escapa del Boyberry
 
-Runner 3D de Ruben’s Team Games. Corre por el club, esquiva al perseguidor y recoge pruebas, monedas y seis poderes arcade. La versión 2.0.0 añade recorridos más densos, Ranked local y distribución web y de escritorio.
+Runner 3D de Ruben’s Team Games. Corre por el club, esquiva al perseguidor y recoge pruebas, monedas y seis poderes arcade. La versión 2.0.1 añade recorridos más densos, Ranked local y distribución web y de escritorio.
 
 [Descargas y versiones publicadas en GitHub](https://github.com/r1b2d1n2-glitch/escapa-del-boyberry/releases) · [Ruben’s Team Games](https://rubensteamgames.es)
 

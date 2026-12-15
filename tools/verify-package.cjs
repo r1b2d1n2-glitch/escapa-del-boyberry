@@ -4,14 +4,16 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {join,dirname}=require('node:path');
 const {packages}=require('./deliverables.cjs');
+const {build,productName}=require('../package.json');
 const platform=process.argv[2];
 
 async function main(){
   assert(platform in packages,'Expected windows-x64, macos-x64, macos-arm64 or linux-x64');
   const dirs=['linux-unpacked','win-unpacked','mac','mac-x64','mac-arm64'];
+  const macExecutable=build.mac.executableName??build.executableName??productName;
   let archive;
   for(const name of dirs){
-    const assets=name.startsWith('mac')?join('Escapa del Boyberry.app','Contents','Resources'):'resources';
+    const assets=name.startsWith('mac')?join(macExecutable+'.app','Contents','Resources'):'resources';
     const candidate=join('dist',name,assets,'app.asar');
     if(await fs.stat(candidate).then(stat=>stat.isFile()).catch(()=>false)){archive=candidate;break;}
   }
@@ -26,7 +28,7 @@ async function main(){
   const artifact=join('dist',packages[platform]);
   assert((await fs.stat(artifact)).size>50000000,'Unexpected package size');
   const nativeMac=platform.startsWith('macos');
-  const exe=await fs.open(nativeMac?join(dirname(archive),'..','MacOS','escapa-del-boyberry'):
+  const exe=await fs.open(nativeMac?join(dirname(archive),'..','MacOS',macExecutable):
     join(dirname(archive),'..','escapa-del-boyberry'+(platform.startsWith('windows')?'.exe':'')));
   const header=Buffer.alloc(4096);
   try{await exe.read(header);}finally{await exe.close();}

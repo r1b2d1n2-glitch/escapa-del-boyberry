@@ -60,7 +60,7 @@ jobs:
         run: |
           if [ -z "$CSC_LINK" ]; then
             unset CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_ID APPLE_API_ISSUER
-            npm run "$BUILD_SCRIPT" -- --config.mac.identity=- --config.mac.notarize=false
+            npm run "$BUILD_SCRIPT" -- --config.mac.identity=- --config.mac.notarize=false --config.mac.hardenedRuntime=false
           else
             if [ -n "$APPLE_API_KEY_BASE64" ]; then
               export APPLE_API_KEY="$RUNNER_TEMP/asc-boyer.p8"
