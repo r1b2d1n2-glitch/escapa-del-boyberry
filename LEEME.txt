@@ -1,0 +1,115 @@
+ESCAPA DEL BOYBERRY — LABORATORIO ARCADE + ORSLOK
+Actualización del 15 de diciembre de 2026
+
+INICIAR
+Abre index.html en un navegador con WebGL. Se incluyen Three.js, imágenes,
+modelos, cartelería y música: el juego no necesita descargar dependencias.
+
+Para servirlo por HTTP, abre una terminal dentro de esta carpeta y ejecuta:
+  python3 -m http.server 8000
+Después abre:
+  http://localhost:8000
+No hacen falta npm, compilación ni instalación de paquetes para jugar.
+
+CONSERVAR EL PROGRESO
+Sustituye los archivos en la carpeta o alojamiento que utilizabas y conserva
+el mismo navegador/perfil y origen (dominio y puerto). El progreso vive en el
+navegador, no dentro del ZIP. Las claves originales y la base de datos se
+mantienen; la migración añade schemaVersion 2 y un equipo separado para Orslok.
+Si cambias de origen, los datos del anterior no aparecen automáticamente.
+Con file:// el almacenamiento depende de las reglas del navegador; usa la
+misma ubicación si ya jugabas así. No borres los datos del sitio al actualizar.
+
+CONTROLES
+Flechas o A/D: carril. Arriba, W o espacio: salto. Abajo o S: deslizamiento.
+P/Esc: pausa. R/espacio: reintento tras perder. En pantalla hay cuatro botones
+que permanecen por encima de las salpicaduras. Se conservan los gestos táctiles.
+La introducción se puede saltar. Ajustes conserva música, efectos, calidad,
+reducción de movimiento, destellos e intensidad de la lente de leche.
+
+PODERES
+Los nombres identifican dispositivos de laboratorio cartoon y habilidades
+inventadas. Busca cápsulas con formas y colores diferentes en los carriles
+libres. Cada recogida tiene sonido, efecto 3D y contador con nombre e icono.
+
+GONORREA TURBO: 6 s, hasta +25 % de velocidad; protege de obstáculos y leche.
+SÍFILIS MAGNÉTICA: 10 s; atrae las cajas que dan trakamonedas, también entre
+carriles, mediante una trayectoria visible. Cada caja se acredita una vez.
+CLAMIDIA REBOTE: 8 s, aproximadamente +40 % de altura de salto.
+HERPES X2: 10 s, duplica los puntos nuevos por avance. No duplica monedas.
+VPH ESCUDO: hasta 12 s, absorbe un impacto y se consume. Un proyectil bloqueado
+no activa salpicadura. El turbo tiene prioridad y conserva el escudo.
+TRICOMONIASIS JETPACK: 7 s, vuelo a 3,13 m, carriles y ruta aérea de cajas;
+regreso por un carril seguro, descenso de 0,78 s y recuperación de 0,32 s.
+
+Imán, X2 y escudo conviven. Turbo y vuelo se sustituyen. El vuelo tiene prioridad
+sobre el salto. Recoger el mismo poder renueva su duración, sin sumarla.
+Los temporizadores se congelan en pausa y se limpian al morir o reiniciar.
+Las cajas siguen dando 10 trakamonedas por unidad conservada al terminar.
+Se muestran por separado puntos, metros, pruebas y saldo.
+
+SKINS Y TIENDA
+350 skins nuevas para Orslok: 7 familias x 5 conjuntos x 10 variantes.
+Urbano, Deportivo, Retro, Futurista, Fantasía, Profesiones y Disfraces cartoon.
+Se mantienen las 350 skins anteriores de Trakatra: 700 en total.
+Cada personaje tiene equipo independiente. Todos los cambios son cosméticos.
+
+Rarezas de Orslok:
+  140 comunes        100 T
+  105 poco comunes   175 T
+   70 raras          250 T
+   28 épicas         500 T
+    7 legendarias   1000 T
+
+La pestaña OFERTAS muestra ocho skins distintas cada diez minutos (cuatro por
+personaje). Una ventana antigua ya abierta conserva sus ofertas hasta vencer.
+CATÁLOGO permite ver todas las skins; usa búsqueda, personaje, familia y rareza.
+ADQUIRIDAS muestra las que siempre puedes equipar, aunque salgan de rotación.
+Hay 12 tarjetas por página, miniaturas calculadas con la misma receta 3D y una
+vista giratoria única. Arrastra, usa las flechas o pausa el giro automático.
+Comprar pide confirmación y comprueba saldo, vigencia e inventario de forma
+transaccional. Las pulsaciones repetidas no vuelven a cobrar la misma skin.
+
+CONFIGURACIÓN
+powers.js: duraciones, +25 % turbo, salto, radio del imán, vuelo, generación,
+partículas, aviso y aterrizaje. orslok-catalog.js: familias, recetas y precios.
+runner-rules.js: bases de física. milk.js: proyectiles y lente existente.
+La puntuación nueva usa un punto por metro y HERPES multiplica solo su incremento.
+
+PRUEBAS AUTOMÁTICAS DE CPU
+Con Node.js instalado, desde esta carpeta:
+  node --test tests/*.test.cjs
+No necesitan descargar dependencias. Se usa la copia incluida de Three.js.
+VERIFICACION.txt contiene la salida de la ejecución final incluida en el ZIP.
+
+Se verifican recetas, anclajes, migración, compras repetidas, filtros, poderes,
+colisiones, pausas, aterrizajes y ocho carreras de 180 segundos simulados.
+La presentación DOM/canvas/GPU está sustituida por adaptadores en estas pruebas.
+No son capturas WebGL ni medidas de FPS.
+
+PRUEBAS CON NAVEGADOR REAL
+Con el servidor HTTP activo abre:
+  http://localhost:8000/tests/browser.html
+Pulsa Ejecutar comprobaciones. Hay vistas de 1280x720 y 390x844, y controles
+para probar poderes y revisar el catálogo. Usa un guardado QA separado; no
+importa ni modifica la cartera normal. Prueba también un móvil real.
+
+La compilación de shaders, píxeles, audio final, interacción táctil y FPS no
+pudieron validarse en el entorno de implementación, que no tenía un ejecutable
+Chromium local operativo. El panel WebGL se entrega preparado, no ejecutado.
+El informe INFORME_IMPLEMENTACION.md detalla el alcance y las limitaciones.
+
+QA MANUAL AVANZADA
+index.html?debug=1&qa=1&semilla=308 expone window.boyberryDebug con start(),
+activate('turbo'), spawnPower(), spawnKit(), spawnObstacle(), milkShot(),
+advance(segundos), snapshot(), pause(), resume() y manual(false).
+Solo la combinación debug=1&qa=1 selecciona el guardado QA. No uses debug=1
+solo para conceder monedas de prueba: ese parámetro solo mantiene tu guardado.
+
+REFERENCIAS Y CRÉDITOS CONSERVADOS
+Juego independiente inspirado en Boyberry Madrid. Recorrido ficticio arcade.
+https://boyberry.com/madrid/
+https://thegay.eu/madrid/boyberry-madrid
+Se conservan los retratos, cartel WANTED y las cinco pistas presentes en el
+proyecto recibido, incluida Luces bajo la pista. Los efectos de poderes se
+sintetizan con Web Audio. La licencia de Three.js está en vendor/LICENSE.

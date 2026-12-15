@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas WebGL · Boyberry laboratorio</title>
+  <style>
+    :root{font:15px system-ui,sans-serif;color:#eaf9ef;background:#0b1510;color-scheme:dark}
+    body{margin:0;padding:24px}h1{font-size:25px;margin:0 0 8px}p{max-width:900px;line-height:1.55;color:#b9d1c2}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}button,select,a{font:inherit}
+    button,select,.link{border:1px solid #426d50;border-radius:7px;padding:10px 12px;background:#1a3524;color:#eaffef}
+    button:disabled{opacity:.45}button{cursor:pointer}a{color:#acffbf}.link{text-decoration:none;display:inline-block}
+    #results{display:grid;gap:5px;max-width:1000px;padding:0;list-style:none}#results li{border-left:3px solid #d5d86a;background:#13241a;padding:9px 12px}
+    #results .pass{border-color:#78e7a5}#results .fail{border-color:#ff8596;color:#ffb6c0}
+    #stage{overflow:auto;max-width:100%;border:1px solid #426d50;border-radius:10px;background:#06100a;padding:10px}
+    iframe{display:block;width:1280px;height:720px;border:0;background:#0b120e;max-width:none}
+    #phase{color:#c4f9a0}code{color:#c4f9a0}details{margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:1000px}
+    .note{font-size:12px;max-width:1000px;color:#b2bbae}
+  </style>
+  <script defer src="browser.js"></script>
+</head>
+<body>
+  <h1>Laboratorio de pruebas del runner</h1>
+  <p>Ejecuta el proyecto real con WebGL, comprueba los seis poderes y la compra y equipamiento. La cartera de esta página está aislada en el espacio de pruebas <code>boyberry-qa</code>.</p>
+  <p id="phase" role="status">Cargando el juego de prueba…</p>
+  <div class="toolbar">
+    <button id="run-tests" disabled>Ejecutar comprobaciones</button>
+    <button id="desktop">Vista 1280 × 720</button>
+    <button id="mobile">Vista 390 × 844</button>
+    <a class="link" href="../index.html?debug=1&amp;qa=1&amp;semilla=308" target="_blank" rel="noopener">Abrir partida de prueba</a>
+  </div>
+  <ol id="results" aria-live="polite"></ol>
+  <div class="toolbar">
+    <select id="power" aria-label="Poder de prueba"></select>
+    <button id="activate" disabled>Probar poder en carrera</button>
+    <button id="stop" disabled>Pausar</button>
+    <button id="open-catalog" disabled>Ver catálogo</button>
+  </div>
+  <p class="note">La vista de 390 píxeles comprueba el ancho adaptable. La respuesta táctil, la fluidez y el audio deben revisarse también en un móvil real. El informe del paquete distingue las pruebas ejecutadas en CPU de estas pruebas gráficas.</p>
+  <div id="stage"><iframe id="game" src="../index.html?debug=1&amp;qa=1&amp;semilla=308" title="Runner real con guardado de prueba" allow="autoplay"></iframe></div>
+  <details><summary>Datos de la última ejecución</summary><pre id="data">Sin ejecutar.</pre></details>
+</body>
+</html>

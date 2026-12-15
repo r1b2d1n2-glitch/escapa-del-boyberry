@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B120E">
+  <meta name="description" content="Escapa del Boyberry. Roba cajas de pruebas de gonorrea, esquiva los obstáculos y huye de Trakatra.">
+  <title>Escapa del Boyberry</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="shop.css">
+  <link rel="stylesheet" href="powers.css">
+  <script defer src="loader.js"></script>
+</head>
+<body data-mode="menu">
+  <audio id="soundtrack" preload="none"></audio>
+  <div id="viewport" aria-hidden="true"></div>
+  <div class="screen-grain" aria-hidden="true"></div>
+  <div id="impact" aria-hidden="true"></div>
+  <canvas id="milk-lens" aria-hidden="true" hidden></canvas>
+  <header class="topbar">
+    <div class="club"><span class="brand-mark" aria-hidden="true"><i></i></span> BOYBERRY <small>CLUB</small></div>
+    <div class="tools">
+      <div class="menu-wallet" aria-label="Saldo de trakamonedas">
+        <span class="coin-icon" aria-hidden="true">T</span>
+        <span><strong id="menu-balance">0</strong><small>trakamonedas</small></span>
+      </div>
+      <button id="pause" class="utility" type="button" aria-label="Pausar" hidden><span aria-hidden="true">Ⅱ</span></button>
+      <button id="sound" class="utility" type="button" aria-pressed="true" aria-label="Desactivar sonido"><span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">SONIDO</span></button>
+      <button id="open-settings" class="utility settings-icon" type="button" aria-label="Ajustes" disabled>⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="menu" class="panel" aria-labelledby="title">
+      <h1 id="title"><span>Escapa del</span> <em>Boyberry</em></h1>
+      <p class="intro">Roba cajas de pruebas de gonorrea y huye de Trakatra.</p>
+      <div class="menu-actions">
+        <button id="play" class="primary" type="button" disabled>
+          <span class="play-icon" aria-hidden="true"></span>
+          <span>JUGAR</span>
+          <kbd aria-hidden="true">ESPACIO</kbd>
+        </button>
+        <div class="menu-shop">
+          <button id="open-shop" class="utility menu-tile" type="button" disabled>
+            <span class="diamond menu-gem" aria-hidden="true"></span>
+            <span><strong>TIENDA DE SKINS</strong><small>Orslok y Trakatra · 700 skins</small></span>
+          </button>
+          <button id="open-inventory" class="utility menu-tile" type="button" disabled>
+            <span class="menu-stack" aria-hidden="true"></span>
+            <span><strong>INVENTARIO</strong><small id="menu-collection">0 / 700 skins</small></span>
+          </button>
+        </div>
+      </div>
+      <p id="load-status" role="status">Cargando la escena 3D…</p>
+      <p class="best-line">Récord <strong id="best">—</strong></p>
+      <p class="arcade-note">6 dispositivos de laboratorio · 350 atuendos nuevos para Orslok</p>
+    </section>
+
+    <section id="intro" class="intro-controls" aria-label="Introducción" hidden>
+      <button id="skip-intro" type="button" class="utility">SALTAR INTRO</button>
+    </section>
+
+    <section id="gameover" class="panel" aria-labelledby="ending" hidden>
+      <div class="eyebrow"><span></span> FIN DE LA CARRERA</div>
+      <h2 id="ending">¡TRAKATRA<br><em>TE HA ATRAPADO!</em></h2>
+      <p id="loss-reason" class="intro"></p>
+      <div class="summary">
+        <div><small>PRUEBAS ROBADAS</small><strong id="final-tests">0</strong></div>
+        <div><small>DISTANCIA</small><strong id="final-distance">0 m</strong></div>
+        <div><small>PUNTOS</small><strong id="final-score">0</strong></div>
+        <div><small>TRAKAMONEDAS</small><strong id="final-coins">+0</strong></div>
+      </div>
+      <div class="actions">
+        <button id="retry" class="primary" type="button"><span aria-hidden="true">↻</span>REINTENTAR</button>
+        <button id="gameover-shop" class="utility" type="button">TIENDA DE SKINS</button>
+        <span class="shortcut"><kbd>R</kbd> o <kbd>ESPACIO</kbd></span>
+      </div>
+      <p id="run-seed" class="best-line"></p>
+    </section>
+
+    <section id="paused" class="panel" aria-labelledby="pause-title" hidden>
+      <h2 id="pause-title">PAUSA</h2>
+      <div class="actions"><button id="resume" class="primary" type="button">CONTINUAR</button></div>
+    </section>
+
+    <section id="hud" aria-label="Marcador" hidden>
+      <div class="hud-card"><span>PRUEBAS ROBADAS</span><strong id="tests">0</strong></div>
+      <div id="zone-label" class="zone-label"></div>
+      <div class="hud-card hud-score"><span>PUNTOS</span><strong id="score">0</strong></div>
+      <div class="hud-card"><span>DISTANCIA</span><strong id="distance">0 m</strong></div>
+    </section>
+    <section id="power-hud" class="power-hud" aria-label="Poderes activos"></section>
+    <p id="power-notice" class="power-notice" role="status" aria-live="polite" hidden></p>
+    <nav id="run-controls" class="run-controls" aria-label="Controles de la carrera">
+      <button type="button" data-run-action="left" aria-label="Carril izquierdo">←</button>
+      <button type="button" data-run-action="right" aria-label="Carril derecho">→</button>
+      <button type="button" data-run-action="jump" aria-label="Saltar">↑ <span>SALTAR</span></button>
+      <button type="button" data-run-action="slide" aria-label="Deslizarse">↓ <span>DESLIZAR</span></button>
+    </nav>
+
+    <div id="warning" role="status" hidden><span aria-hidden="true">!</span> ¡TRAKATRA ESTÁ CERCA! <i></i></div>
+    <p id="hint" class="run-hint" hidden></p>
+    <p id="milk-warning" role="status" hidden></p>
+
+    <div class="target" aria-hidden="true"><span></span><small>PERSIGUIÉNDOTE</small><b>TRAKATRA</b></div>
+    <div class="touch-help" aria-hidden="true">Desliza para cambiar de carril, saltar o agacharte</div>
+    <footer class="controls" aria-label="Controles">
+      <div><kbd>←</kbd><kbd>→</kbd><span>Cambiar de carril</span></div>
+      <div><kbd>↑</kbd><span>Saltar</span></div>
+      <div><kbd>↓</kbd><span>Deslizarse</span></div>
+      <div class="gesture"><span>Desliza para cambiar de carril, saltar o agacharte</span></div>
+    </footer>
+  </main>
+  <dialog id="club-settings" aria-labelledby="settings-title">
+    <header>
+      <h2 id="settings-title">AJUSTES</h2>
+      <button id="close-settings" class="utility" type="button" aria-label="Cerrar ajustes">✕</button>
+    </header>
+    <label for="music-volume">Música <output id="music-value" for="music-volume"></output></label>
+    <input id="music-volume" type="range" min="0" max="100">
+    <label for="effects-volume">Efectos <output id="effects-value" for="effects-volume"></output></label>
+    <input id="effects-volume" type="range" min="0" max="100">
+    <label for="graphics-quality">Calidad gráfica</label>
+    <select id="graphics-quality">
+      <option value="auto">Automática</option>
+      <option value="low">Baja</option>
+      <option value="medium">Media</option>
+      <option value="high">Alta</option>
+      <option value="ultra">Ultra</option>
+    </select>
+    <label class="setting-check"><input id="reduce-motion" type="checkbox"> Reducir movimiento de cámara</label>
+    <label class="setting-check"><input id="reduce-flashes" type="checkbox"> Reducir destellos y partículas</label>
+    <label for="milk-intensity">Intensidad de las salpicaduras</label>
+    <select id="milk-intensity">
+      <option value="normal">Normal</option>
+      <option value="reduced">Reducida</option>
+    </select>
+  </dialog>
+  <dialog id="wardrobe-dialog" aria-labelledby="wardrobe-title">
+    <div class="wardrobe-inner">
+      <header class="wardrobe-header">
+        <div class="club"><span class="brand-mark" aria-hidden="true"><i></i></span> BOYBERRY <small>CLUB</small></div>
+        <div class="wallet" title="Ganas 10 trakamonedas por cada prueba que conserves al terminar la carrera."><span class="coin-icon" aria-hidden="true">T</span><strong id="wallet">0</strong><span>trakamonedas</span></div>
+        <button id="close-wardrobe" class="utility" type="button" aria-label="Volver al juego">✕</button>
+      </header>
+      <div class="wardrobe-intro">
+        <div class="wardrobe-title">
+          <div class="eyebrow"><span></span> ORSLOK + TRAKATRA</div>
+          <h2 id="wardrobe-title">OCHO OFERTAS</h2>
+        </div>
+        <div id="rotation-panel" class="rotation">
+          <span>PRÓXIMA ROTACIÓN</span><b id="rotation-time">10:00</b>
+          <div class="rotation-track"><i id="rotation-bar"></i></div>
+        </div>
+      </div>
+      <div class="wardrobe-nav">
+        <nav aria-label="Personalización">
+          <button type="button" id="shop-tab" aria-pressed="true">OFERTAS</button>
+          <button type="button" id="catalog-tab" aria-pressed="false">CATÁLOGO</button>
+          <button type="button" id="inventory-tab" aria-pressed="false">ADQUIRIDAS</button>
+        </nav>
+        <div class="collection"><span id="collection-label">COLECCIÓN</span><strong id="collection">0 / 700</strong></div>
+      </div>
+      <p class="shop-help" id="shop-help">350 skins nuevas para Orslok y toda tu colección original de Trakatra.</p>
+      <p class="storage-notice" id="storage-notice" hidden>El navegador no permite guardar el progreso. Esta sesión conservará tus cambios solo mientras siga abierta.</p>
+      <div class="wardrobe-layout">
+        <section class="offer-panel" aria-label="Skins">
+          <div id="filter-row" class="filters">
+            <label class="search-filter" for="skin-search">Buscar<input id="skin-search" type="search" placeholder="Nombre, familia o conjunto" autocomplete="off" maxlength="100"></label>
+            <label for="character-filter">Personaje<select id="character-filter"><option value="all">Ambos personajes</option><option value="orslok">Orslok · 350 nuevas</option><option value="trakatra">Trakatra · 350 originales</option></select></label>
+            <label for="family-filter">Familia<select id="family-filter"></select></label>
+            <label for="rarity-filter">Rareza<select id="rarity-filter"></select></label>
+          </div>
+          <div class="catalog-results"><span id="skin-results" role="status" aria-live="polite"></span><button id="reset-filters" class="utility" type="button">LIMPIAR FILTROS</button></div>
+          <div id="skin-grid" class="skin-grid"></div>
+          <div id="wardrobe-empty" class="wardrobe-empty" hidden><strong id="empty-title"></strong><p id="empty-copy"></p><button id="empty-shop" type="button" class="utility">VER OFERTAS</button></div>
+          <div id="inventory-pages" class="inventory-pages" hidden><button type="button" id="previous-page" class="utility">ANTERIOR</button><span id="inventory-page"></span><button type="button" id="next-page" class="utility">SIGUIENTE</button></div>
+        </section>
+        <aside id="skin-detail" class="skin-detail">
+          <div id="preview-stage" class="preview-stage" tabindex="0" aria-label="Vista 3D del personaje. Arrastra o usa las flechas para girar 360 grados.">
+            <div class="stage-caption">VISTA 3D</div>
+            <div class="preview-buttons"><button type="button" id="auto-preview" class="utility" aria-pressed="true" aria-label="Pausar giro automático">Ⅱ</button><button type="button" id="rotate-preview" class="utility" aria-label="Girar modelo 45 grados">↻</button></div>
+            <div class="stage-help">Arrastra para girar · ← →</div>
+          </div>
+          <div class="detail-body">
+            <p id="detail-rarity" class="detail-rarity"></p>
+            <h3 id="detail-title">Atuendo original</h3>
+            <p id="detail-description"></p>
+            <p id="detail-availability"></p>
+            <div id="equip-actions">
+              <button type="button" id="skin-action" class="primary" hidden></button>
+              <button type="button" id="reset-skin" class="utility" hidden>ATUENDO ORIGINAL</button>
+            </div>
+            <div id="buy-confirmation" hidden>
+              <p id="confirm-text"></p>
+              <div><button type="button" id="buy-confirm" class="primary">CONFIRMAR</button><button type="button" id="buy-cancel" class="utility">CANCELAR</button></div>
+            </div>
+            <p id="shop-status" role="status" aria-live="polite"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

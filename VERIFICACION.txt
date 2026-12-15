@@ -1,0 +1,146 @@
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+✔ all six production pickups activate through collision with the actual runner (158.689497ms)
+✔ magnet visibly moves adjacent-lane pickups and credits each exactly once (41.684648ms)
+✔ x2 adds only new distance-derived points and does not inflate coin economy (50.355832ms)
+✔ turbo restores base movement, is exclusive with flight, and preserves a shield (91.669026ms)
+✔ shield blocks one real projectile before splatter; next projectile splatters (41.410051ms)
+✔ shield absorbs a frontal obstacle once without capture or lost coins (38.933286ms)
+✔ jump power produces about 40 percent extra height and restores default impulse (38.417216ms)
+✔ jetpack changes lanes, uses aerial coins, and lands in a clear lane (74.944284ms)
+✔ pause freezes timers, refresh caps duration, reset and death clean every effect (37.771995ms)
+✔ completed run rewards, purchases, both equipped characters and reload keep progress (64.870922ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+CPU_LONGRUN_METRICS [{"seed":3,"seconds":180,"meters":4036,"coins":7270,"score":4691,"naturalPowerPickups":14,"powerKinds":["magnet","shield","bounce","turbo","jetpack","double"],"landingStarts":6,"maxProps":81,"maxPowerModels":6,"maxParticles":38,"maxSceneNodes":293},{"seed":4,"seconds":180,"meters":4070,"coins":7470,"score":4850,"naturalPowerPickups":12,"powerKinds":["magnet","shield","double","jetpack","turbo","bounce"],"landingStarts":6,"maxProps":79,"maxPowerModels":6,"maxParticles":28,"maxSceneNodes":280},{"seed":5,"seconds":180,"meters":4072,"coins":7390,"score":4657,"naturalPowerPickups":12,"powerKinds":["magnet","turbo","shield","double","jetpack"],"landingStarts":7,"maxProps":81,"maxPowerModels":5,"maxParticles":40,"maxSceneNodes":279},{"seed":6,"seconds":180,"meters":4053,"coins":7050,"score":4508,"naturalPowerPickups":12,"powerKinds":["magnet","shield","turbo","double","bounce","jetpack"],"landingStarts":6,"maxProps":82,"maxPowerModels":6,"maxParticles":30,"maxSceneNodes":285},{"seed":7,"seconds":180,"meters":4043,"coins":6720,"score":4891,"naturalPowerPickups":14,"powerKinds":["magnet","bounce","turbo","double","shield"],"landingStarts":5,"maxProps":79,"maxPowerModels":6,"maxParticles":28,"maxSceneNodes":281},{"seed":8,"seconds":180,"meters":4085,"coins":7200,"score":4738,"naturalPowerPickups":13,"powerKinds":["magnet","turbo","shield","bounce","jetpack","double"],"landingStarts":7,"maxProps":82,"maxPowerModels":6,"maxParticles":40,"maxSceneNodes":296},{"seed":9,"seconds":180,"meters":4000,"coins":6840,"score":4380,"naturalPowerPickups":11,"powerKinds":["magnet","bounce","shield"],"landingStarts":5,"maxProps":82,"maxPowerModels":5,"maxParticles":28,"maxSceneNodes":270},{"seed":10,"seconds":180,"meters":4014,"coins":7320,"score":4527,"naturalPowerPickups":13,"powerKinds":["magnet","bounce","shield","double","jetpack","turbo"],"landingStarts":6,"maxProps":86,"maxPowerModels":6,"maxParticles":28,"maxSceneNodes":286}]
+✔ 180-second production run, route seed 3, without clearing track (1044.948141ms)
+✔ 180-second production run, route seed 4, without clearing track (942.887701ms)
+✔ 180-second production run, route seed 5, without clearing track (825.673129ms)
+✔ 180-second production run, route seed 6, without clearing track (844.163666ms)
+✔ 180-second production run, route seed 7, without clearing track (742.347803ms)
+✔ 180-second production run, route seed 8, without clearing track (753.422073ms)
+✔ 180-second production run, route seed 9, without clearing track (759.4367ms)
+✔ 180-second production run, route seed 10, without clearing track (799.385787ms)
+✔ sustained-run measurements (0.656585ms)
+PASS Six powers have requested initial durations and restore their timers
+PASS Refresh replaces time instead of accumulating power or duration
+PASS Movement mode replacement sends the old ending before the new start
+PASS Jump modifies height by 40%, is suppressed in flight and restores
+PASS Magnet, score and shield coexist; x2 does not invent a coin multiplier
+PASS One shield blocks one projectile; turbo takes priority without consuming it
+PASS Flight bypasses obstacles but does not silently consume or grant a projectile shield
+PASS No clock tick means pause freezes every modifier and countdown
+PASS Death/reset removes all timers, speed transitions and callbacks safely
+PASS Spawn schedule is deterministic, uses only safe lanes and adapts to speed
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+PASS Real Three.js collectibles and particles reuse objects across 1000 cycles
+
+11 power tests passed.
+✔ tests/powers.test.cjs (493.06253ms)
+{
+  "ok": true,
+  "checks": [
+    "350 legacy IDs preserved and exactly 350 added",
+    "500 rotation windows: deterministic, eight distinct, four per character",
+    "v1 migration: coins, best, old equipment, inventory, unknown IDs, rewards, extensions",
+    "24 simultaneous clicks debit once; equipment independent for each character",
+    "two storage clients with shared Web Locks cannot charge the same purchase twice",
+    "reward idempotence; inventory, both equipped skins, coins and score survive reload",
+    "expired offers rejected; acquired skins equip outside rotation; clock rollback keeps slot stable",
+    "insufficient funds leave wallet and inventory untouched",
+    "already active legacy offers survive upgrade; next window uses mixed catalogue",
+    "same-tab purchase serialization without Web Locks",
+    "storage denied: session still works and reports unsaved status",
+    "write failure cannot confirm purchase or mutate visible balance",
+    "QA requires both flags and isolates wallet, rotation, inventory and reload from the player save"
+  ],
+  "scope": "Node simulation of actual localStorage/Web Locks paths; IndexedDB and rendered browser UI need browser verification"
+}
+✔ tests/progress.test.cjs (999.093751ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+{
+  "ok": true,
+  "testType": "CPU scene integration; renderer and Canvas stubbed; no WebGL pixels",
+  "productionRooms": 11,
+  "qualities": [
+    "low",
+    "medium",
+    "high",
+    "ultra"
+  ],
+  "productionDraws": 59,
+  "rendererCalls": 118,
+  "recycledPropCases": 18,
+  "powers": 6,
+  "particles": 48,
+  "roomAndEffectClearanceChecks": 78,
+  "flightTop": 5.725,
+  "minimumOverhead": 5.79,
+  "checks": [
+    "actual club+scene+runner+chaser+kit construction",
+    "all modes and qualities",
+    "finite instanced transforms",
+    "original face image sources preserved",
+    "live Orslok and chaser equip",
+    "pooled props and six power visuals",
+    "torso anchored jetpack",
+    "three lane decorative ceiling clearance",
+    "mobile portrait/landscape camera",
+    "cosmetic references released"
+  ]
+}
+✔ tests/scene.test.cjs (1021.845288ms)
+{
+  "ok": true,
+  "checks": [
+    "eight offers and explicit insufficient-funds action",
+    "complete Orslok catalogue: 30 pages with no more than 12 cards",
+    "accent-insensitive search combines with family and rarity filters",
+    "empty state and clear-filters restore the catalogue",
+    "all 350 legacy skins remain browsable",
+    "catalogue previews cannot purchase outside current offers",
+    "confirmation and twenty duplicate clicks purchase once, then equip Orslok",
+    "owned tab persists after unequipping and reopening; inventory and coins unchanged"
+  ],
+  "scope": "Real shop state/events with DOM adapter; visual layout and WebGL not verified"
+}
+✔ tests/shop.test.cjs (404.558945ms)
+Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation
+{
+  "ok": true,
+  "newSkins": 350,
+  "actualVisualSignatures": 350,
+  "rarities": {
+    "common": 140,
+    "uncommon": 105,
+    "rare": 70,
+    "epic": 28,
+    "legend": 7
+  },
+  "maxStandingHeight": 2.595,
+  "maxStandingWidth": 0.957,
+  "minDefeatShoe": 0.004,
+  "tallest": "Mago · Paseo",
+  "maxGarmentMeshes": 48,
+  "sharedGeometryCount": 7,
+  "checks": [
+    "35 sets, ten variants each",
+    "two changed accessory groups per variant",
+    "350 different assembled geometries",
+    "12 original rig anchors",
+    "run/jump/slide/lean/defeat transforms",
+    "original outfit restore",
+    "preview and equipped shared materials",
+    "cleanup releases recipes"
+  ]
+}
+✔ tests/skins.test.cjs (1492.618707ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7054.083236
+
+PASS: identificadores HTML únicos, referencias locales existentes, orden de carga y sintaxis de 13 archivos JS revisados.
+ALCANCE: pruebas CPU con DOM/Canvas/WebGL adaptados. Panel tests/browser.html preparado, sin ejecución gráfica en este entorno.
