@@ -1,0 +1,31 @@
+name: Compilación alternativa de macOS arm64
+on:
+  push:
+    branches: [build/macos-arm64-fallback]
+permissions:
+  contents: read
+jobs:
+  macos-arm64:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v2.0.1
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: test "$(uname -m)" = arm64
+      - run: npm ci
+      - run: npm run build:mac-arm -- --config.mac.identity=- --config.mac.notarize=false --config.mac.hardenedRuntime=false
+      - run: node tools/verify-package.cjs macos-arm64
+      - run: |
+          app="$(find dist -maxdepth 2 -name '*.app' -type d -print -quit)"
+          test -d "$app"
+          codesign --verify --deep --strict "$app"
+          codesign -dv "$app" 2>&1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: 'dist/*-macos-arm64.zip'
+          if-no-files-found: error
