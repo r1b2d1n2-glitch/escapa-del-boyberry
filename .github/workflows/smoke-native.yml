@@ -1,0 +1,59 @@
+name: Ejecutar paquetes publicados
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Etiqueta de la Release que se va a probar
+        required: true
+        default: v2.0.1
+permissions:
+  contents: read
+jobs:
+  smoke:
+    name: Prueba de inicio ${{ matrix.target }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2025, target: windows-x64, extension: exe}
+          - {runner: macos-15-intel, target: macos-x64, extension: zip}
+          - {runner: macos-15, target: macos-arm64, extension: zip}
+          - {runner: ubuntu-22.04, target: linux-x64, extension: AppImage}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - name: Descargar la publicación
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          TARGET: ${{ matrix.target }}
+          EXT: ${{ matrix.extension }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          name="escapa-del-boyberry-${VERSION#v}-$TARGET.$EXT"
+          gh release download "$VERSION" --pattern "$name" --output "boyberry.$EXT"
+      - name: Instalar y ejecutar en Windows
+        if: runner.os == 'Windows'
+        run: |
+          $dest = "$env:RUNNER_TEMP\Boyberry"
+          $installer = Start-Process -FilePath (Resolve-Path .\boyberry.exe).Path -ArgumentList @('/S',"/D=$dest") -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { exit $installer.ExitCode }
+          node tools/smoke-desktop.cjs "$dest\escapa-del-boyberry.exe" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
+      - name: Extraer y ejecutar en macOS
+        if: runner.os == 'macOS'
+        run: |
+          mkdir mac-install
+          ditto -x -k boyberry.zip mac-install
+          app="$(find mac-install -maxdepth 1 -name '*.app' -type d -print -quit)"
+          test -d "$app"
+          node tools/smoke-desktop.cjs "$app/Contents/MacOS/escapa-del-boyberry" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
+      - name: Ejecutar AppImage en Linux
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x boyberry.AppImage
+          xvfb-run -a node tools/smoke-desktop.cjs ./boyberry.AppImage --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader
