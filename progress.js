@@ -6,7 +6,10 @@
   const STATE_KEY = QA_MODE ? 'boyberry.qa.progress.v1' : 'boyberry.progress.v1';
   const ROTATION_KEY = QA_MODE ? 'boyberry.qa.rotation.v1' : 'boyberry.rotation.v1';
   const DATABASE_NAME = QA_MODE ? 'boyberry-qa' : 'boyberry';
-  const SCHEMA_VERSION = 2;
+  const ranked = window.boyberryRanked;
+  const SCHEMA_VERSION = ranked ? 3 : 2;
+  const BACKUP_KEY = STATE_KEY + '.before-import';
+  const COPY_FORMAT = 'escapa-del-boyberry:progreso';
   const MAX_COINS = Number.MAX_SAFE_INTEGER;
   const { byId, minutes, forSlot } = window.boyberryCatalog;
   const targetOf = skin => skin?.target === 'orslok' ? 'orslok' : 'trakatra';
@@ -34,6 +37,7 @@
       best: whole(source.best),
       bestScore: whole(source.bestScore),
       owned, equipped, runnerEquipped,
+      ...(ranked ? { ranked:ranked.clean(source.ranked) } : {}),
       rewards: Array.isArray(source.rewards) ? [...new Set(source.rewards.filter(validId))].slice(-64) : []
     };
   }
@@ -183,7 +187,15 @@
       });
     }
 
-    await apply();
+    function refreshRanked() {
+      return apply(state => {
+        ranked.advance(state.ranked);
+        ranked.groupOf(state.ranked);
+        return state.ranked;
+      });
+    }
+    if(ranked)await refreshRanked();
+    else await apply();
     rotation();
 
     return {
@@ -210,17 +222,52 @@
       },
       equip,
       equipRunner(id) { return equip(id,'orslok'); },
-      reward(runId,coins,distance,score) {
+      refreshRanked,
+      startRanked() { return apply(state=>ranked.start(state.ranked)); },
+      abandonRanked(id) { return apply(state=>ranked.finish(state.ranked,id,null,{abandon:true})); },
+      exportCopy() { return { format:COPY_FORMAT,version:1,progress:current }; },
+      readBackup() {
+        try { return JSON.parse(localStorage.getItem(BACKUP_KEY)); }
+        catch { return null; }
+      },
+      importCopy(copy) {
+        const source=copy?.progress;
+        const eligible=source&&typeof source==='object'&&!Array.isArray(source)&&
+          ['coins','best','bestScore'].every(key=>source[key]===undefined||whole(source[key])===source[key])&&
+          Array.isArray(source.owned)&&source.owned.length<=10000&&source.owned.every(validId)&&
+          (source.ranked===undefined||source.ranked&&typeof source.ranked==='object'&&
+            !Array.isArray(source.ranked)&&Number.isInteger(source.ranked.season)&&
+            Number.isInteger(source.ranked.pr)&&source.ranked.pr>=0&&source.ranked.pr<=3000&&
+            (!source.ranked.pending||ranked.validMatch(source.ranked.pending)));
+        if(copy?.format!==COPY_FORMAT||copy.version!==1||!eligible)
+          return Promise.reject(new Error('La copia de progreso no tiene un formato válido.'));
         return apply(state => {
-          if (!validId(runId) || state.rewards.includes(runId)) return 0;
+          if(state.ranked?.pending)throw new Error('Resuelve primero la ronda Ranked pendiente.');
+          // Save the previous complete profile before the import can commit.
+          localStorage.setItem(BACKUP_KEY,JSON.stringify({format:COPY_FORMAT,version:1,progress:state}));
+          const incoming=clean(source);
+          if(ranked)incoming.ranked=ranked.mergeImport(source.ranked,state.ranked);
+          incoming.rewards=[...new Set([...incoming.rewards,...state.rewards])].slice(-64);
+          Object.assign(state,incoming);
+          return 'imported';
+        });
+      },
+      reward(runId,coins,distance,score,competitive) {
+        return apply(state => {
+          if (!validId(runId) || state.rewards.includes(runId)) return competitive ? null : 0;
+          let result;
+          if(competitive){
+            result=ranked.finish(state.ranked,competitive.id,competitive);
+            if(!result)return null;
+          }
           const credit = whole(coins);
           const awarded = Math.min(credit,MAX_COINS-state.coins);
           state.coins += awarded;
-          if (Number.isFinite(distance)) state.best = Math.max(state.best,Math.min(MAX_COINS,Math.floor(distance)));
-          if (Number.isFinite(score)) state.bestScore = Math.max(state.bestScore,Math.min(MAX_COINS,Math.floor(score)));
+          if (!competitive && Number.isFinite(distance)) state.best = Math.max(state.best,Math.min(MAX_COINS,Math.floor(distance)));
+          if (!competitive && Number.isFinite(score)) state.bestScore = Math.max(state.bestScore,Math.min(MAX_COINS,Math.floor(score)));
           state.rewards.push(runId);
           state.rewards = state.rewards.slice(-64);
-          return awarded;
+          return result ? {coins:awarded,result} : awarded;
         });
       }
     };

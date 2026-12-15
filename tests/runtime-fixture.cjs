@@ -57,7 +57,7 @@ async function createRuntime(options={}){
     location:{search:'?debug=1&semilla=308'},THREE};
   sandbox.window=sandbox;
   vm.createContext(sandbox);
-  for(const file of ['orslok-catalog.js','catalog.js','progress.js','orslok-wardrobe.js','runner.js','runner-rules.js','route.js','powers.js','milk.js']){
+  for(const file of ['orslok-catalog.js','catalog.js','difficulty.js','runner-rules.js','route.js','powers.js','ranked-rules.js','ranked-rivals.js','ranked.js','progress.js','orslok-wardrobe.js','runner.js','milk.js','ranked-ui.js','ranked-checkpoint.js']){
     vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
   }
   sandbox.boyberryRunnerReference={width:1024,height:1536};

@@ -16,8 +16,12 @@ function drive(api){
   if(s.landing)return;
   const flying=s.powers.flying;
   const danger=s.props.filter(p=>p.type!=='kit'&&p.type!=='power'&&!p.passed&&
-    p.distance>=s.distance-.9&&p.distance<=s.distance+s.speed*1.17+2);
-  const blocked=new Set(flying?[]:danger.map(p=>p.lane));
+    p.distance>=s.distance-.68).sort((a,b)=>a.distance-b.distance);
+  const nearest=danger[0]?.distance??Infinity;
+  // Follow the imminent row first. Two adjacent rows may require distinct
+  // safe lanes, so their blocked lanes must not be combined.
+  const due=nearest<=s.distance+s.speed*.77+1;
+  const blocked=new Set(flying||!due?[]:danger.filter(p=>p.distance===nearest).map(p=>p.lane));
   const safe=[0,1,2].filter(lane=>!blocked.has(lane));
   if(!safe.length)return;
   const interesting=s.props.filter(p=>!p.passed&&p.distance>s.distance+1&&
@@ -27,7 +31,7 @@ function drive(api){
     const priority=p=>p.type==='power'?-30:0;
     return priority(a)+a.distance-priority(b)-b.distance;
   });
-  const target=interesting[0]?.lane ?? (safe.includes(s.lane)?s.lane:safe.sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0]);
+  const target=(due&&safe.includes(s.lane)?s.lane:interesting[0]?.lane) ?? (safe.includes(s.lane)?s.lane:safe.sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0]);
   // Only the same public commands as keyboard/touch input are used. No state
   // teleport, invulnerability, obstacle deletion or track clearing is used.
   while(api.state.lane<target)api.command('right');

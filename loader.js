@@ -35,19 +35,25 @@
       ]);
       await loadScript('orslok-catalog.js');
       await loadScript('catalog.js');
+      await loadScript('difficulty.js');
+      await loadScript('runner-rules.js');
+      await loadScript('powers.js');
+      await loadScript('ranked-rules.js');
+      await loadScript('ranked-rivals.js');
+      await loadScript('ranked.js');
       await loadScript('progress.js');
       await loadScript('wardrobe.js');
       await loadScript('trakatra.js');
       await loadScript('orslok-wardrobe.js');
       await loadScript('runner.js');
-      await loadScript('runner-rules.js');
       await loadScript('route.js');
       await loadScript('club.js');
       await loadScript('milk.js');
-      await loadScript('powers.js');
       await loadScript('scene.js');
       await loadScript('shop.js');
       await loadScript('music-pulse.js');
+      await loadScript('ranked-ui.js');
+      await loadScript('ranked-checkpoint.js');
       await loadScript('game.js');
       await window.startBoyberry();
     } catch (error) {

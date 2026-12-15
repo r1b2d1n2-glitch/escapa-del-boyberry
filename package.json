@@ -1,0 +1,73 @@
+{
+  "name": "escapa-del-boyberry",
+  "productName": "Escapa del Boyberry",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Runner 3D con competición local",
+  "author": "Ruben’s Team Games",
+  "main": "desktop/main.cjs",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "build:web": "node tools/build-web.cjs",
+    "build:linux": "electron-builder --linux AppImage --x64 --publish never",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:mac-intel": "electron-builder --mac zip --x64 --publish never",
+    "build:mac-arm": "electron-builder --mac zip --arm64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "es.rubensteamgames.escapadelboyberry",
+    "executableName": "escapa-del-boyberry",
+    "asar": true,
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "*.js",
+      "*.css",
+      "index.html",
+      "music/**",
+      "vendor/**",
+      "LEEME.txt",
+      "ATRIBUCIONES.md"
+    ],
+    "win": {
+      "artifactName": "escapa-del-boyberry-${version}-windows-${arch}.${ext}",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "artifactName": "escapa-del-boyberry-${version}-macos-${arch}.${ext}",
+      "icon": "build/icon.png",
+      "category": "public.app-category.games",
+      "hardenedRuntime": true
+    },
+    "linux": {
+      "artifactName": "escapa-del-boyberry-${version}-linux-x64.${ext}",
+      "icon": "build/icon.png",
+      "category": "Game",
+      "syncDesktopName": true
+    },
+    "extraResources": [
+      {
+        "from": "build/icon.png",
+        "to": "icon.png"
+      }
+    ]
+  },
+  "desktopName": "escapa-del-boyberry.desktop"
+}

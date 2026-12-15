@@ -87,7 +87,7 @@
     return {activate,end,step,has,block,modifiers,reset,snapshot};
   }
 
-  function createSpawner(seed,randomFor) {
+  function createSpawner(seed,randomFor,spacing=1) {
     const random=randomFor((seed^0x51f1a9bd)>>>0);
     let next=config.firstDistance, index=0;
     const total=ids.reduce((sum,id)=>sum+definitions[id].weight,0);
@@ -96,7 +96,7 @@
         if(row.distance<next)return null;
         let selection=random()*total, id=ids[ids.length-1];
         for(const candidate of ids){selection-=definitions[candidate].weight;if(selection<=0){id=candidate;break;}}
-        next=row.distance+Math.max(14,speed)*(config.spawnSecondsMin+random()*(config.spawnSecondsMax-config.spawnSecondsMin));
+        next=row.distance+Math.max(14,speed)*spacing*(config.spawnSecondsMin+random()*(config.spawnSecondsMax-config.spawnSecondsMin));
         return {id,lane:row.safe,distance:row.distance+1.15,index:index++};
       },
       get next(){return next;}

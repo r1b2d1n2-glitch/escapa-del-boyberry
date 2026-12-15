@@ -1,0 +1,47 @@
+name: GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/configure-pages@v5
+      - run: npm run build:web
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site-dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verificar portada y juego desplegados
+        env:
+          PAGE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base="${PAGE%/}"
+          curl --retry 8 --retry-all-errors --retry-delay 3 -fsS "$base/" -o /tmp/boyberry-home.html
+          grep -q 'Escapa del Boyberry' /tmp/boyberry-home.html
+          curl --retry 8 --retry-all-errors --retry-delay 3 -fsS "$base/jugar/" -o /tmp/boyberry-game.html
+          grep -q 'loader.js' /tmp/boyberry-game.html
+          curl -fsS "$base/jugar/vendor/three.min.js" -o /tmp/boyberry-three.js
+          test -s /tmp/boyberry-three.js

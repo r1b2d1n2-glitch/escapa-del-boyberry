@@ -34,10 +34,27 @@
     return true;
   }
 
-  window.makeBoyberryMilk = function ({view,lens,warning,sound,blockHit=()=>false}) {
+  function makePlanner(){
+    let next=config.firstDistance, attackIndex=0;
+    return function plan(row,route){
+      const room=route.zoneAt(Math.floor((row.distance+config.nozzleLead)/zones.span));
+      if(row.distance<next||!eligible.has(room))return null;
+      const index=attackIndex++;
+      const lane=row.safe===1?(index%2?2:0):1;
+      const side=lane===1?(row.safe===0?1:-1):lane===0?-1:1;
+      const high=index%2===1;
+      const difficulty=clamp((window.boyberryRules.speedAt(row.distance)-runnerRules.initialSpeed)/
+        (runnerRules.maxSpeed-runnerRules.initialSpeed),0,1);
+      next=row.distance+mix(config.intervalStart,config.intervalEnd,difficulty);
+      return {lane,side,high};
+    };
+  }
+  window.makeBoyberryMilkPlanner=makePlanner;
+
+  window.makeBoyberryMilk = function ({view,lens,warning,sound,blockHit=()=>false,onHit=()=>{}}) {
     const nozzles=[];
     const shots=[];
-    let next=config.firstDistance, attackIndex=0, notice=null;
+    let plan=makePlanner(), notice=null;
     function setWarning(attack){
       if(notice===attack)return;
       notice=attack;
@@ -49,14 +66,10 @@
     }
 
     function reserve(row,route,currentDistance){
-      const room=route.zoneAt(Math.floor((row.distance+config.nozzleLead)/zones.span));
-      if(row.distance<next || !eligible.has(room) || nozzles.length>=3)return false;
-      const index=attackIndex++;
-      const lane=row.safe===1 ? (index%2 ? 2 : 0) : 1;
-      const side=lane===1 ? (row.safe===0 ? 1 : -1) : lane===0 ? -1 : 1;
-      const high=index%2===1;
-      const difficulty=clamp((window.boyberryRules.speedAt(row.distance)-runnerRules.initialSpeed)/
-        (runnerRules.maxSpeed-runnerRules.initialSpeed),0,1);
+      if(nozzles.length>=3)return false;
+      const planned=plan(row,route);
+      if(!planned)return false;
+      const {lane,side,high}=planned;
       const model=view.takeProp('milk-nozzle');
       const x=config.innerNozzleX*side;
       const height=high ? config.highHeight : config.lowHeight;
@@ -65,7 +78,6 @@
       model.position.set(x,0,currentDistance-distance);
       model.userData.aim(view.LANES[lane]-x,height,config.nozzleLead,marker,0);
       nozzles.push({lane,side,high,height,model,x,distance,row:row.distance,marker,clock:0,phase:'ready'});
-      next=row.distance+mix(config.intervalStart,config.intervalEnd,difficulty);
       return true;
     }
 
@@ -136,6 +148,7 @@
       // Se resuelve antes de pintar: un escudo consumido no deja ni un frame
       // de salpicadura. Turbo conserva el escudo cuando ambos están activos.
       if(blockHit('projectile'))return true;
+      onHit();
       sound('milk-splat');
       lens.hit(side);
       return false;
@@ -144,8 +157,7 @@
       for(const nozzle of nozzles)view.releaseProp('milk-nozzle',nozzle.model);
       for(const shot of shots)view.releaseProp('milk-shot',shot.model);
       nozzles.length=shots.length=0;
-      next=config.firstDistance;
-      attackIndex=0;
+      plan=makePlanner();
       setWarning(null);
       lens.reset();
     }

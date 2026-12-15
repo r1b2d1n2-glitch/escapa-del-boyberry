@@ -1,5 +1,5 @@
 (() => {
-  const { rules, speedAt, seedNumber, create: createPatterns, randomFor } = window.boyberryRules;
+  const { rules, limits, speedAt, seedNumber, create: createPatterns, randomFor, jumpStep, lateralStep, clears, depthOf, laneX } = window.boyberryRules;
   const COINS_PER_TEST = 10;
   const powerSystem = window.boyberryPowers;
   const powerConfig = powerSystem.config;
@@ -152,15 +152,19 @@
       'open-shop', 'open-inventory', 'gameover-shop', 'menu-balance', 'menu-collection',
       'open-settings','close-settings','club-settings','music-volume','effects-volume','music-value',
       'effects-value','graphics-quality','zone-label','reduce-motion','reduce-flashes','intro','skip-intro','hint','best','run-seed','loss-reason',
-      'milk-warning','milk-lens','milk-intensity','power-hud','power-notice','score','final-score'
+      'milk-warning','milk-lens','milk-intensity','power-hud','power-notice','score','final-score',
+      'open-rank','rank-menu-label','rank-clock','rank-final','gameover-rank','return-menu','leave-run','ending'
     ].map(id => [id, byId(id)]));
     const warningBar = ui.warning.querySelector('i');
     const progress = await window.openBoyberryProgress();
     const view = window.makeBoyberryScene(byId('viewport'));
     const audio = makeAudio();
+    let replaying=false, replayFailed=false;
+    const playSound=audio.play;
+    audio.play=(...args)=>{if(!replaying)playSound(...args);};
     const milkLens = window.makeBoyberryMilkLens(ui['milk-lens']);
     const milk = window.makeBoyberryMilk({view,lens:milkLens,warning:ui['milk-warning'],sound:audio.play,
-      blockHit:()=>powers.block('projectile')});
+      blockHit:()=>powers.block('projectile'),onHit:()=>{state.errors++;state.lastError=state.distance;}});
     function syncProgress() {
       const { coins, owned, equipped } = progress.state;
       const { byId } = window.boyberryCatalog;
@@ -169,6 +173,9 @@
       view.setChaserSkin(byId.get(equipped));
       view.setRunnerSkin?.(byId.get(progress.state.runnerEquipped));
       ui.best.textContent=progress.state.best ? meters(progress.state.best) : '—';
+      const ranked=progress.state.ranked;
+      if(ranked)ui['rank-menu-label'].textContent=window.boyberryRankRules.rank(ranked.pr).label+
+        ' · '+numberFormat.format(ranked.pr)+' PR'+(ranked.pending?' · Ronda pendiente':'');
     }
 
     const shop = window.makeBoyberryShop(progress, syncProgress, sound => {
@@ -196,6 +203,7 @@
       ui['milk-intensity'].value=settings.milk;
       milkLens.setReduced(settings.milk==='reduced');
       ui['reduce-motion'].checked=settings.motion;
+      document.body.dataset.reducedMotion=String(settings.motion);
       ui['reduce-flashes'].checked=settings.flashes;
     }
     function saveSetting(key,value) {
@@ -211,7 +219,7 @@
       mode: 'menu', lane: 1, x: 0, y: 0, vy: 0, turn: 0, cameraX: 0, distance: 0,
       speed: rules.initialSpeed, tests: 0, stride: 0, slide: 0, crouch: 0, chase: 0, shake: 0,
       chaserX: 1.7, chaserZ: 5.0, route: createRoute(41), beat:0, clubEvent:0,
-      score:0, powerTurbo:0, powerFlight:false, powerLanding:0
+      score:0, elapsed:0, clean:0, errors:0, lastError:-Infinity, queue:'normal', powerTurbo:0, powerFlight:false, powerLanding:0
     };
     const powerHUD=powerSystem.makeHUD(ui['power-hud'],ui['power-notice']);
     let landing=null, landingGrace=0, powerSpawner, flightCoinNext=0;
@@ -241,6 +249,87 @@
     let roomIndex=0, stepIndex=0, nextEvent=0;
     let resumeAfterSettings=false;
     let swipe;
+    const rankRules=window.boyberryRankRules;
+    const checkpoint=window.boyberryCheckpoint.create(progress.storageScope);
+    const rankRows=[];
+    let activeRound=null, releaseRankLock=null, rankInputs=[], rankTick=0, markedClock=-1;
+    async function acquireRankLock(){
+      if(!window.navigator.locks?.request)return true;
+      return new Promise(resolve=>{
+        window.navigator.locks.request('boyberry.rank.'+progress.storageScope,{ifAvailable:true},lock=>{
+          if(!lock){resolve(false);return;}
+          return new Promise(release=>{releaseRankLock=release;resolve(true);});
+        }).catch(()=>resolve(false));
+      });
+    }
+    function unlockRank(){
+      releaseRankLock?.();
+      releaseRankLock=null;
+    }
+    function storeCheckpoint(){
+      if(activeRound&&!replaying&&(state.mode==='run'||state.mode==='paused'))checkpoint.write(activeRound,rankTick,rankInputs);
+    }
+    async function playRanked(){
+      if(!await acquireRankLock())throw new Error('Ya hay una ronda abierta en otra ventana.');
+      try{
+        const round=await progress.startRanked();
+        if(!round){unlockRank();return false;}
+        begin('ranked',round);
+        syncProgress();
+        storeCheckpoint();
+        return true;
+      }catch(error){unlockRank();throw error;}
+    }
+    function practiceRanked(){
+      begin('practice');
+      return true;
+    }
+    function recoverRanked(round,check=false){
+      const saved=round?.version===rankRules.config.version&&checkpoint.read(round);
+      if(check)return Boolean(saved);
+      return resumeCheckpoint(round,saved);
+    }
+    async function resumeCheckpoint(round,saved){
+      if(!saved)return false;
+      if(!await acquireRankLock())throw new Error('Ya hay una ronda abierta en otra ventana.');
+      let ok=false;
+      try{
+        await progress.refreshRanked();
+        if(progress.state.ranked.pending?.id!==round.id)return false;
+        replaying=true;replayFailed=false;
+        begin('ranked',round);
+        let input=0;
+        for(let tick=0;tick<=saved.tick&&!replayFailed;tick++){
+          while(saved.inputs[input]?.[0]===tick){
+            command(saved.inputs[input++][1]);
+          }
+          if(tick<saved.tick)step(rules.step);
+        }
+        if(replayFailed){
+          checkpoint.clear(round.id);
+          clearTrack();setMode('menu');
+          return false;
+        }
+        rankInputs=saved.inputs;
+        rankTick=saved.tick;
+        syncProgress();
+        updateHUD();
+        ok=true;
+        return true;
+      }finally{replaying=false;if(!ok){activeRound=null;unlockRank();}}
+    }
+    async function abandonPending(id){
+      const isCurrent=activeRound?.id===id;
+      if(!isCurrent&&!await acquireRankLock())throw new Error('Pausa y abandona desde la ventana donde se está jugando.');
+      try{
+        const result=await progress.abandonRanked(id);
+        if(result)checkpoint.clear(id);
+        return result;
+      }finally{unlockRank();}
+    }
+    const rankUI=window.makeBoyberryRankedUI(progress,{
+      start:playRanked,practice:practiceRanked,resume:recoverRanked,abandon:abandonPending,changed:syncProgress
+    });
 
     function meters(value) { return numberFormat.format(Math.floor(value)) + ' m'; }
 
@@ -261,7 +350,7 @@
     }
 
     function spawn(type, lane, distance, height = .84) {
-      const variant = type === 'kit' ? null : state.route.variantAt(type,distance,lane);
+      const variant = type === 'kit' ? null : state.route.variantAt(type==='mobile'?'wall':type,distance,lane);
       const model = view.takeProp(type,variant);
       const x = view.LANES[lane];
       const spin = Math.random() * Math.PI * 2;
@@ -309,14 +398,19 @@
     function fillTrack() {
       while (generator.distance < state.distance + rules.horizon) {
         const row=generator.next();
-        const pickup=powerSpawner?.reserve(row,speedAt(row.distance)*(1+powerConfig.speedBonus));
+        const pickup=powerSpawner?.reserve(row,speedAt(row.distance)*limits.turboReserve);
         if(pickup)spawnPower(pickup.id,pickup.lane,pickup.distance);
         const milkRow=milk.reserve(row,state.route,state.distance);
         for(const delta of [-4.6,-2.35,0,2.35,4.7]) spawn('kit',row.safe,row.distance+delta);
+        if(state.queue!=='normal'&&(milkRow||row.obstacles.length)){
+          row.projectile=milkRow;rankRows.push(row);
+        }
         if(milkRow)continue;
         for(const {lane,type} of row.obstacles) spawn(type,lane,row.distance);
         const short=row.obstacles.find(item=>item.type==='low');
+        const overhead=row.obstacles.find(item=>item.type==='high');
         if(short) for(const offset of [-.9,.85]) spawn('kit',short.lane,row.distance+offset,1.98);
+        if(overhead) for(const offset of [-.9,.85]) spawn('kit',overhead.lane,row.distance+offset,.58);
       }
     }
 
@@ -324,6 +418,7 @@
       for (const prop of props) release(prop);
       for (const kit of flyingKits) view.releaseProp('kit', kit.model);
       props.length = 0;
+      rankRows.length=0;
       flyingKits.length = 0;
       milk.reset();
       powers.reset();powerHUD.reset();view.powerVisuals.reset();
@@ -331,11 +426,15 @@
       state.powerTurbo=state.powerLanding=0;state.powerFlight=false;
     }
 
-    function begin() {
-      audio.unlock();
+    function begin(queue='normal',round=null) {
+      activeRound=round;
+      rankInputs=[];rankTick=0;markedClock=-1;
+      const profile=window.boyberryDifficulty.profile(queue,
+        round?.group??rankRules.rank(progress.state.ranked.pr).key);
+      if(!replaying)audio.unlock();
       runId = window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
       const chosen=new URLSearchParams(window.location?.search || '').get('semilla');
-      const seed=chosen && /^\d{1,10}$/.test(chosen) ? Number(chosen)>>>0 : chosen ? seedNumber(chosen) : Math.floor(Math.random()*0x100000000);
+      const seed=round?.seed??(chosen && /^\d{1,10}$/.test(chosen) ? Number(chosen)>>>0 : chosen ? seedNumber(chosen) : Math.floor(Math.random()*0x100000000));
       routeRandom=randomFor(seed^0xf01d3ab9);
       clearTrack();
       Object.assign(state, {
@@ -343,16 +442,16 @@
         speed: rules.initialSpeed, tests: 0, stride: 0, slide: 0, crouch: 0, chase: 0, shake: 0,
         chaserX: 1.7, chaserZ: 5.0,
         route:createRoute(seed),seed,beat:0,clubEvent:0,intro:0,impact:0,reducedMotion:settings.motion,reducedFlashes:settings.flashes,
-        score:0,powerTurbo:0,powerFlight:false,powerLanding:0
+        score:0,powerTurbo:0,powerFlight:false,powerLanding:0,elapsed:0,clean:0,errors:0,lastError:-Infinity,queue
       });
       roomIndex=0;
       stepIndex=0;
       nextEvent=60+routeRandom()*56;
       ui['zone-label'].textContent=zones.entry.name;
       markedTests = markedDistance = markedScore = -1;
-      powerSpawner=powerSystem.createSpawner(seed,randomFor);
+      powerSpawner=powerSystem.createSpawner(seed,randomFor,profile.powerSpacing);
       // El espaciado admite también el +25% del turbo y su salida gradual.
-      generator=createPatterns(seed,{first:65,speed:distance=>speedAt(distance)*(1+powerConfig.speedBonus)});
+      generator=createPatterns(seed,{first:65,profile});
       for (const d of [6, 8.5, 11, 13.5]) spawn('kit', 1, d);
       spawn('low', 1, 22);
       spawn('kit', 1, 21, 1.97);
@@ -360,9 +459,12 @@
       spawn('high', 1, 36);
       for (const d of [31, 33.5, 36, 38.5]) spawn('kit', 1, d, .57);
       spawn('wall', 1, 50);
+      if(queue!=='normal')for(const [distance,type] of [[22,'low'],[36,'high'],[50,'wall']]){
+        rankRows.push({distance,obstacles:[{lane:1,type}]});
+      }
       for (const d of [44, 46, 48, 50, 52]) spawn('kit', 2, d);
       fillTrack();
-      if(!introSeen && !settings.motion){
+      if(queue==='normal' && !introSeen && !settings.motion){
         introSeen=true;
         introLeft=rules.introSeconds;
         setMode('intro');
@@ -378,6 +480,15 @@
     }
 
     function updateHUD() {
+      const competitive=state.queue!=='normal'&&(state.mode==='run'||state.mode==='paused');
+      ui['rank-clock'].hidden=!competitive;
+      if(competitive){
+        const seconds=Math.max(0,Math.ceil(rankRules.config.duration-state.elapsed));
+        if(markedClock!==seconds){
+          markedClock=seconds;
+          ui['rank-clock'].querySelector('strong').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+        }
+      }
       if (markedTests !== state.tests) {
         markedTests = state.tests;
         ui.tests.textContent = numberFormat.format(state.tests);
@@ -401,27 +512,57 @@
       ui.impact.style.opacity = String(settings.flashes ? 0 : state.shake*.53);
     }
 
-    function capture(reason) {
+    function capture(reason,completedTimer=false) {
       if (state.mode !== 'run') return;
-      audio.play('capture');
+      if(replaying){replayFailed=true;return;}
+      if(!completedTimer)audio.play('capture');
+      const round=activeRound;
+      const practice=state.queue==='practice';
+      const resultInput={id:round?.id,distance:state.distance,clean:state.clean,errors:state.errors,seconds:state.elapsed};
+      const finalScore=Math.floor(state.score);
+      const earned=state.tests*COINS_PER_TEST;
       clearTrack();
+      ui.ending.textContent=completedTimer?'RONDA COMPLETADA':'¡TRAKATRA TE HA ATRAPADO!';
       ui['final-tests'].textContent = numberFormat.format(state.tests);
       ui['final-distance'].textContent = meters(state.distance);
-      if(ui['final-score'])ui['final-score'].textContent=numberFormat.format(Math.floor(state.score));
-      ui['final-coins'].textContent = '…';
+      ui['final-score'].textContent=numberFormat.format(round||practice?rankRules.performance(resultInput).score:finalScore);
+      ui['final-coins'].textContent = practice?'—':'…';
       ui['loss-reason'].textContent=reason;
       ui['run-seed'].textContent='Semilla '+state.seed;
+      ui['rank-final'].hidden=!round&&!practice;
+      ui['rank-final'].textContent=practice?'Entrenamiento Ranked · Sin cambios de PR':round?'Guardando ronda…':'';
+      ui['gameover-rank'].hidden=!round;
+      ui['gameover-rank'].disabled=Boolean(round);
+      rankUI.remember(null);
       const completed = runId;
       runId = null;
       finishedRun = completed;
-      progress.reward(completed,state.tests*COINS_PER_TEST,state.distance,Math.floor(state.score)).then(coins => {
+      if(!practice)progress.reward(completed,earned,state.distance,finalScore,round?resultInput:undefined).then(outcome=>{
         syncProgress();
-        if (finishedRun === completed) ui['final-coins'].textContent = '+' + numberFormat.format(coins);
-      }).catch(() => {
-        if (finishedRun === completed) ui['final-coins'].textContent = 'Error al guardar';
+        if(round&&outcome)checkpoint.clear(round.id);
+        if(finishedRun!==completed)return;
+        if(!round){ui['final-coins'].textContent='+'+numberFormat.format(outcome);return;}
+        if(!outcome){ui['rank-final'].textContent='Esta ronda ya se había resuelto.';ui['final-coins'].textContent='—';return;}
+        const {coins,result}=outcome;
+        const mine=result.entries.find(entry=>entry.id==='player');
+        const delta=result.after-result.before;
+        ui['rank-final'].textContent=mine.place+'º · '+(delta>0?'+':'')+delta+' PR · '+result.after+' PR · '+rankRules.rank(result.after).label;
+        ui['final-coins'].textContent='+'+numberFormat.format(coins);
+        rankUI.remember(result);
+      }).catch(()=>{
+        if(finishedRun!==completed)return;
+        ui['final-coins'].textContent='Error al guardar';
+        if(round)ui['rank-final'].textContent='La ronda quedó pendiente. Puedes recuperarla desde Ranked.';
+      }).finally(()=>{
+        if(!round)return;
+        activeRound=null;
+        unlockRank();
+        ui['gameover-rank'].disabled=false;
+        ui.retry.disabled=false;
       });
+      if(round)ui.retry.disabled=true;
       setMode('over');
-      ui.retry.focus({ preventScroll: true });
+      (round?ui['return-menu']:ui.retry).focus({preventScroll:true});
     }
 
     function spill(count) {
@@ -437,6 +578,8 @@
 
     function hit(headOn) {
       if(landing || landingGrace>0 || powers.block('obstacle'))return;
+      state.errors++;
+      state.lastError=state.distance;
       state.shake = 1;
       if (headOn || state.chase > 0) {
         capture(headOn ? 'Choque frontal. Cambia de carril al ver una puerta o un bloqueo.' : 'Trakatra te alcanzó tras el segundo tropiezo.');
@@ -475,15 +618,14 @@
         }
         return;
       }
-      const depth = prop.type === 'high' ? .37 : .68;
+      const depth = depthOf(prop.type);
       if (Math.abs(z)>depth || gap>=(prop.model.userData?.hitRadius || 1.34)) return;
-      const collisionHeight = state.slide > 0 ? .78 : 1.94;
-      const clears = prop.type === 'low' && state.y >= .86 ||
-        prop.type === 'high' && state.y + collisionHeight < 1.38;
-      if (!clears) {
+      if (!clears(prop.type,state.y,state.slide>0)) {
+        const row=rankRows.find(row=>row.distance===prop.distance);
+        if(row)row.contact=true;
         prop.passed = true;
         if(prop.variant==='door') audio.play('door');
-        hit(prop.type === 'wall' && gap < .79);
+        hit((prop.type==='wall'||prop.type==='mobile')&&gap<.79);
       }
     }
 
@@ -505,6 +647,8 @@
     }
     function step(dt) {
       const {x:previousX,y:previousY,distance:previousDistance}=state;
+      state.elapsed+=dt;
+      if(activeRound&&!replaying)rankTick++;
       powers.step(dt);powerHUD.step(dt);
       const modifiers=powers.modifiers();
       landingGrace=Math.max(0,landingGrace-dt);
@@ -540,13 +684,11 @@
           landing=null;landingGrace=powerConfig.landingGrace;state.powerLanding=0;
         }
       }else if (state.y > 0 || state.vy > 0) {
-        state.vy -= rules.gravity * dt;
-        state.y += state.vy * dt;
-        if (state.y <= 0) state.y = state.vy = 0;
+        ({y:state.y,vy:state.vy}=jumpStep(state.y,state.vy,dt));
       }
 
       const targetX = view.LANES[state.lane];
-      state.x = smooth(state.x, targetX, rules.laneResponse, dt);
+      state.x = lateralStep(state.x,state.lane,dt);
       state.cameraX = smooth(state.cameraX, state.x, rules.cameraResponse, dt);
       state.turn = smooth(state.turn, clamp((targetX - state.x) / 1.4, -1, 1), 13, dt);
       const threat = state.chase > 0;
@@ -601,6 +743,11 @@
           continue;
         }
         prop.model.position.z = z;
+        if(prop.type==='mobile'){
+          prop.x=laneX(prop.lane)+Math.sin(z*.34+prop.lane)*limits.mobileTravel;
+          prop.model.position.x=prop.x;
+          prop.model.rotation.y=Math.sin(z*.34+prop.lane)*.12;
+        }
         if (z > -40) prop.model.userData?.animate?.(state.stride);
         if (prop.type === 'kit') {
           prop.model.rotation.y = .79*Math.sin(prop.spin+state.stride*.19);
@@ -633,6 +780,15 @@
       }
       milk.step(dt,state,previousX,previousY,previousDistance);
       view.powerVisuals.step(dt,state,powers.snapshot());
+      while(rankRows.length&&rankRows[0].distance<state.distance-(rankRows[0].projectile?6:.75)){
+        const cleared=rankRows.shift();
+        if(!cleared.contact&&!modifiers.flying&&!landing&&
+          (!cleared.projectile||Math.abs(state.lastError-cleared.distance)>8))state.clean++;
+      }
+      if(state.queue!=='normal'&&state.elapsed>=rankRules.config.duration-1e-8){
+        state.elapsed=rankRules.config.duration;
+        capture('Has completado el límite de tres minutos.',true);
+      }else if(activeRound&&!replaying&&rankTick%120===0)storeCheckpoint();
     }
 
     function tryAction(action){
@@ -646,6 +802,7 @@
     function command(action) {
       if(state.mode==='intro'){startRun();return;}
       if(state.mode!=='run')return;
+      if(activeRound&&!replaying)rankInputs.push([rankTick,action]);
       if(action==='left' || action==='right'){
         // El aterrizaje dura menos de un segundo y mantiene el carril seguro
         // elegido; en vuelo sí permanecen disponibles los tres carriles.
@@ -660,6 +817,7 @@
 
     function pause() {
       if (state.mode !== 'run') return;
+      storeCheckpoint();
       setMode('paused');
       ui.resume.focus({ preventScroll: true });
     }
@@ -674,7 +832,7 @@
       ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'slide', KeyS: 'slide'
     };
     window.addEventListener('keydown', event => {
-      if (shop.opened || ui['club-settings'].open) return;
+      if (shop.opened || rankUI.opened || ui['club-settings'].open) return;
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       const key = event.code;
       if (key === 'Space' && event.target instanceof HTMLButtonElement &&
@@ -685,7 +843,7 @@
         startRun();
       } else if (state.mode === 'menu' && key === 'Space' ||
           state.mode === 'over' && (key === 'Space' || key === 'KeyR')) {
-        begin();
+        if(state.mode==='menu'||!ui.retry.disabled)retryRun();
       } else if (key === 'Escape' || key === 'KeyP') {
         if (state.mode === 'paused') resume();
         else pause();
@@ -722,9 +880,27 @@
       pause();
     });
 
-    ui.play.addEventListener('click', begin);
+    function retryRun(){
+      if(state.mode==='menu'||state.queue==='normal')begin();
+      else if(state.queue==='practice')begin('practice');
+      else rankUI.open();
+    }
+    ui.play.addEventListener('click',()=>begin());
     ui['skip-intro'].addEventListener('click',startRun);
-    ui.retry.addEventListener('click', begin);
+    ui.retry.addEventListener('click',retryRun);
+    ui['return-menu'].addEventListener('click',()=>setMode('menu'));
+    ui['leave-run'].addEventListener('click',async()=>{
+      if(activeRound){
+        if(!window.confirm('¿Abandonar esta ronda Ranked? Se descontarán hasta 38 PR.'))return;
+        try{
+          await abandonPending(activeRound.id);
+          activeRound=null;
+          syncProgress();
+        }catch(error){window.alert(error.message||'No se pudo guardar el abandono.');return;}
+      }
+      clearTrack();
+      setMode('menu');
+    });
     ui.pause.addEventListener('click', pause);
     ui.resume.addEventListener('click', resume);
     document.querySelectorAll('[data-run-action]').forEach(button=>{
@@ -748,6 +924,7 @@
     ui['open-settings'].addEventListener('click',() => {
       resumeAfterSettings = state.mode==='run';
       if (resumeAfterSettings) pause();
+      byId('progress-tools').hidden=state.mode!=='menu'&&state.mode!=='over';
       ui['club-settings'].showModal();
     });
     ui['close-settings'].addEventListener('click',() => ui['club-settings'].close());
@@ -773,6 +950,7 @@
       window.boyberryDebug={
         state,powers,progress,view,
         start(){begin();startRun();debugManual=true;return this.snapshot();},
+        startRanked:playRanked,practiceRanked,recoverRanked,abandonPending,
         manual(value=true){debugManual=!!value;resetClock=true;},
         advance(seconds){
           debugManual=true;
@@ -799,7 +977,12 @@
         };}
       };
     }
-    window.addEventListener('pagehide',()=>{clearTrack();audio.play('power-end');});
+    window.addEventListener('pagehide',event=>{
+      storeCheckpoint();
+      pause();
+      if(!event?.persisted&&!activeRound)clearTrack();
+    });
+    window.addEventListener('pageshow',()=>{resetClock=true;});
     let previous = performance.now();
     let remaining = 0;
     function frame(time) {
@@ -835,6 +1018,7 @@
     ui['open-shop'].disabled = false;
     ui['open-inventory'].disabled = false;
     ui['open-settings'].disabled = false;
+    ui['open-rank'].disabled = false;
     requestAnimationFrame(frame);
   };
 })();

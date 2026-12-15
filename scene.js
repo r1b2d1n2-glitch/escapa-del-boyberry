@@ -45,6 +45,7 @@
     matte('plant', 0x476d24);
     matte('khakiDark', 0x695343);
     matte('black', 0x101715);
+    matte('movingSignal',0xe4ae43,{emissive:0x9b560c,emissiveIntensity:.75});
     neon('acid', 0x39ff14);
     neon('mint', 0x75ffd0);
     neon('green', 0x22c55e);
@@ -382,6 +383,9 @@
       prop.userData.pool = key;
       const hit = style ? club.obstacle(prop,style) : 0;
       if (hit) {
+        if(type==='mobile'){
+          piece(prop,cylinder,'movingSignal',0,.025,0,1.55,.034,1.55);
+        }
         prop.userData.hitRadius = hit;
         return prop;
       }

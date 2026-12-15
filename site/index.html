@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b120e">
+  <meta name="description" content="Escapa del Boyberry. Un runner 3D con seis poderes arcade y una liga Ranked que se juega sin conexión.">
+  <title>Escapa del Boyberry · Ruben’s Team Games</title>
+  <link rel="icon" href="media/icon.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="top">
+    <a class="brand" href="./"><img src="media/icon.png" width="32" height="32" alt=""> ESCAPA DEL BOYBERRY</a>
+    <nav aria-label="Principal">
+      <a href="#ligas">Ligas</a><a href="#controles">Controles</a><a href="#descargas">Descargas</a>
+    </nav>
+  </header>
+  <main id="contenido">
+    <section class="hero" aria-labelledby="title">
+      <img class="hero-image" src="media/carrera.webp" alt="" width="1280" height="800" fetchpriority="high">
+      <div class="hero-copy">
+        <h1 id="title">Escapa del <em>Boyberry</em></h1>
+        <p>Esquiva la pista, activa poderes de laboratorio y deja atrás a Trakatra. Luego pon a prueba tus reflejos en Ranked.</p>
+        <div class="buttons"><a class="button primary" href="jugar/">Jugar en el navegador <span aria-hidden="true">→</span></a>
+          <a class="button" href="#descargas">Descargar</a></div>
+      </div>
+    </section>
+
+    <section class="band content" id="ligas" aria-labelledby="league-title">
+      <div class="section-head">
+        <p class="eyebrow">Competición local</p>
+        <h2 id="league-title">Tu próxima división</h2>
+        <p>Corre hasta tres minutos contra 19 rivales de tu liga. La clasificación de la ronda decide tus puntos de rango (PR). También puedes practicar en Entrenamiento.</p>
+      </div>
+      <ol class="leagues">
+        <li style="--medal:#eea978"><span aria-hidden="true">⬟</span><strong>Bronce</strong><small>0–399 PR</small></li>
+        <li style="--medal:#d2e3ed"><span aria-hidden="true">◆</span><strong>Plata</strong><small>400–799 PR</small></li>
+        <li style="--medal:#ffd36d"><span aria-hidden="true">✦</span><strong>Oro</strong><small>800–1199 PR</small></li>
+        <li style="--medal:#7ef1cf"><span aria-hidden="true">⬢</span><strong>Platino</strong><small>1200–1599 PR</small></li>
+        <li style="--medal:#88c7ff"><span aria-hidden="true">◈</span><strong>Diamante</strong><small>1600–1999 PR</small></li>
+        <li style="--medal:#daacff"><span aria-hidden="true">✹</span><strong>Maestro</strong><small>2000–2499 PR</small></li>
+        <li style="--medal:#ff8e9f"><span aria-hidden="true">♛</span><strong>Élite</strong><small>2500–3000 PR</small></li>
+      </ol>
+      <p class="subtle">De Bronce a Diamante se asciende de IV a I. Cada temporada dura 28 días y tu mejor liga desbloquea un emblema y título.</p>
+    </section>
+
+    <section class="content gallery" id="controles" aria-labelledby="controls-title">
+      <figure><img src="media/menu.webp" alt="Menú del juego en el club Boyberry" width="1280" height="800" loading="lazy"><figcaption>Menú de Escapa del Boyberry</figcaption></figure>
+      <figure><img src="media/ranked.webp" alt="Liga Bronce IV y lista de participantes en Ranked" width="1280" height="800" loading="lazy"><figcaption>Tu liga y sus rivales</figcaption></figure>
+      <div class="control-copy">
+        <p class="eyebrow">Normal y Ranked</p>
+        <h2 id="controls-title">Controles</h2>
+        <dl><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Cambiar de carril</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>Espacio</kbd></dt><dd>Saltar</dd></div>
+          <div><dt><kbd>↓</kbd></dt><dd>Deslizarse</dd></div>
+          <div><dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pausar</dd></div></dl>
+        <p class="subtle">En móvil, usa gestos o los botones de la partida. En escritorio, F11 alterna la pantalla completa.</p>
+      </div>
+      <div class="control-copy news">
+        <p class="eyebrow">Versión <span data-version>2.0.0</span></p>
+        <h2>Novedades</h2>
+        <ul><li>Recorridos con más obstáculos y combinaciones de carril, salto y deslizamiento.</li>
+          <li>Ranked, Entrenamiento, temporadas y registro de rondas.</li>
+          <li>Se mantienen los seis poderes y los 700 atuendos de Orslok y Trakatra.</li></ul>
+      </div>
+    </section>
+
+    <section class="band content" id="descargas" aria-labelledby="downloads-title">
+      <div class="section-head">
+        <p class="eyebrow">Edición de escritorio</p><h2 id="downloads-title">Descargas</h2>
+        <p>Normal y Ranked se juegan sin conexión en la aplicación. Versión <span data-version>2.0.0</span>.</p>
+      </div>
+      <div class="download-grid">
+        <article data-platform="windows-x64"><h3>Windows</h3><p>x64 · Instalador EXE</p><span class="download-state">Pendiente de publicación</span></article>
+        <article data-platform="macos-x64"><h3>macOS Intel</h3><p>x64 · Aplicación ZIP</p><span class="download-state">Pendiente de publicación</span></article>
+        <article data-platform="macos-arm64"><h3>macOS Apple Silicon</h3><p>arm64 · Aplicación ZIP</p><span class="download-state">Pendiente de publicación</span></article>
+        <article data-platform="linux-x64"><h3>Linux</h3><p>x64 · AppImage</p><span class="download-state">Pendiente de publicación</span></article>
+      </div>
+      <p id="release-links" class="subtle" hidden><a id="release" hidden>Ver Release</a> <a id="checksums" hidden>SHA-256</a></p>
+    </section>
+
+    <section class="content faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+      <details><summary>¿Necesito una cuenta para jugar Ranked?</summary><p>Ranked funciona en el dispositivo y se juega contra los rivales de tu liga. El navegador necesita cargar la página al abrirla. La aplicación trae todos sus recursos incluidos.</p></details>
+      <details><summary>¿Puedo pasar mi partida del navegador al escritorio?</summary><p>Sí. En Ajustes, abre Copias de progreso, exporta el JSON e impórtalo desde la otra versión. Cada versión guarda su propio perfil.</p></details>
+      <details><summary>¿Qué pasa si cierro una ronda Ranked?</summary><p>El juego conserva la ronda y recupera su último punto de guardado cuando está disponible. Si eliges abandonarla, pierdes hasta 38 PR.</p></details>
+    </section>
+  </main>
+  <footer class="footer"><a href="https://rubensteamgames.es">Ruben’s Team Games</a><a href="#contenido">Volver arriba ↑</a></footer>
+</body>
+</html>
