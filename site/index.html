@@ -3,92 +3,260 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b120e">
-  <meta name="description" content="Escapa del Boyberry. Un runner 3D con seis poderes arcade y una liga Ranked que se juega sin conexión.">
-  <title>Escapa del Boyberry · Ruben’s Team Games</title>
+  <meta name="theme-color" content="#11051f">
+  <meta name="description" content="Escapa del Boyberry: un runner 3D arcade con neones, espíritu noventero, competición Ranked y mucho orgullo. Juega gratis o descarga el juego.">
+  <meta property="og:title" content="Escapa del Boyberry | Arcade Nights 199X">
+  <meta property="og:description" content="Madrid. València. Neones. Un runner 3D de otro planeta. ¡INSERT COIN!">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://r1b2d1n2-glitch.github.io/escapa-del-boyberry/media/carrera.webp">
+  <title>Escapa del Boyberry · Retro Arcade 199X · Ruben’s Team Games</title>
   <link rel="icon" href="media/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
   <script defer src="site.js"></script>
 </head>
 <body>
+  <div class="scanlines" aria-hidden="true"></div>
   <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <div class="boot-strip" aria-label="Edición arcade de los noventa">
+    <span>● RTG SYSTEMS <span class="boot-stars">✦ ✦ ✦</span></span>
+    <span>199X / NIGHT SHIFT</span>
+    <span class="boot-right">FREE PLAY <span aria-hidden="true">▰▰▰</span></span>
+  </div>
+
   <header class="top">
-    <a class="brand" href="./"><img src="media/icon.png" width="32" height="32" alt=""> ESCAPA DEL BOYBERRY</a>
-    <nav aria-label="Principal">
-      <a href="#ligas">Ligas</a><a href="#controles">Controles</a><a href="#descargas">Descargas</a>
+    <a class="brand" href="./" aria-label="Escapa del Boyberry, inicio">
+      <img src="media/icon.png" width="44" height="44" alt="">
+      <span class="brand-name">BOYBERRY<span class="brand-sub">ARCADE.EXE // RTG</span></span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <a href="#universo">EL UNIVERSO</a>
+      <a href="#ligas">RANKED</a>
+      <a href="#controles">EL JUEGO</a>
+      <a href="#descargas">DESCARGAS</a>
     </nav>
+    <div class="header-actions">
+      <button class="crt-toggle" type="button" data-crt-toggle aria-pressed="true" aria-label="Desactivar efecto de pantalla CRT">CRT: ON</button>
+      <a class="top-play" href="jugar/"><span aria-hidden="true">▶</span> PLAY</a>
+    </div>
   </header>
+
   <main id="contenido">
     <section class="hero" aria-labelledby="title">
-      <img class="hero-image" src="media/carrera.webp" alt="" width="1280" height="800" fetchpriority="high">
-      <div class="hero-copy">
-        <h1 id="title">Escapa del <em>Boyberry</em></h1>
-        <p>Esquiva la pista, activa poderes de laboratorio y deja atrás a Trakatra. Luego pon a prueba tus reflejos en Ranked.</p>
-        <div class="buttons"><a class="button primary" href="jugar/">Jugar en el navegador <span aria-hidden="true">→</span></a>
-          <a class="button" href="#descargas">Descargar</a></div>
+      <div class="hero-stars" aria-hidden="true"><span>✦</span><span>✳</span><span>✦</span><span>✳</span></div>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="pixel-status"><span class="led" aria-hidden="true"></span> NUEVA TEMPORADA · EDICIÓN <span data-version>2.0.1</span></div>
+          <p class="hero-kicker">MODO NOCHE // 90s ARCADE GAME</p>
+          <h1 id="title"><span class="title-pre">ESCAPA DEL</span><span class="title-main">BOYBERRY</span></h1>
+          <p class="hero-description">Un runner 3D con alma de recreativa, <strong>neones de bar gay</strong>, obstáculos imposibles y toda la energía de las noches de los 90.</p>
+          <p class="hero-description hero-description-secondary">Corre, esquiva y deja atrás a Trakatra. De las luces de Madrid al espíritu nocturno de València: aquí siempre hay <span class="hot-pink">otra partida.</span></p>
+          <div class="buttons hero-buttons">
+            <a class="button primary" href="jugar/"><span class="button-symbol" aria-hidden="true">▶</span> JUGAR GRATIS <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="#descargas">↓ DESCARGAR V<span data-version>2.0.1</span></a>
+          </div>
+          <div class="hero-facts" aria-label="Datos del videojuego">
+            <span>★ FREE PLAY</span><span>♥ PRIDE ENERGY</span><span>✦ MADE FOR GAYMERS</span>
+          </div>
+          <div class="coin-line"><span aria-hidden="true">▧</span> INSERT COIN? NO HACE FALTA. <span aria-hidden="true">▧</span></div>
+        </div>
+
+        <div class="hero-arcade">
+          <div class="arcade-frame">
+            <div class="arcade-top">
+              <span><span class="arcade-dot" aria-hidden="true"></span> BOYBERRY ARCADE</span>
+              <span>CAM 01 <span class="rec-light" aria-hidden="true">●</span> REC</span>
+            </div>
+            <div class="arcade-screen">
+              <img src="media/carrera.webp" alt="Captura del runner Escapa del Boyberry en plena carrera" width="1280" height="800" fetchpriority="high">
+              <div class="screen-hud" aria-hidden="true"><span>1UP&nbsp; 000199X</span><span>HI&nbsp; 999999</span></div>
+              <span class="screen-level" aria-hidden="true">STAGE 01 / RUN!</span>
+              <div class="screen-corner" aria-hidden="true"></div>
+            </div>
+            <div class="arcade-controls" aria-hidden="true">
+              <div class="mini-joystick"><span></span></div>
+              <div class="arcade-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="arcade-buttons"><b></b><b></b></div>
+            </div>
+            <p class="arcade-cabinet-label">NIGHT RUNNER MACHINE <span>© RTG · 199X</span></p>
+          </div>
+          <div class="hero-sticker sticker-pink" aria-hidden="true">100%<br>ARCADE<br>VIBES ✦</div>
+          <div class="hero-sticker sticker-yellow" aria-hidden="true">NOCHES<br>DE NEÓN<br>♥</div>
+        </div>
       </div>
     </section>
 
-    <section class="band content" id="ligas" aria-labelledby="league-title">
-      <div class="section-head">
-        <p class="eyebrow">Competición local</p>
-        <h2 id="league-title">Tu próxima división</h2>
-        <p>Corre hasta tres minutos contra 19 rivales de tu liga. La clasificación de la ronda decide tus puntos de rango (PR). También puedes practicar en Entrenamiento.</p>
+    <div class="marquee" aria-label="Boyberry Madrid, Hòmens València, orgullo y arcade">
+      <div class="marquee-track" aria-hidden="true">
+        <span>★ BOYBERRY / MADRID</span><span>✦ HÒMENS / VALÈNCIA</span><span>♥ PRIDE IS A POWER-UP</span><span>★ INSERT COIN / FREE PLAY</span><span>✦ GAME OVER? NEVER!</span>
+        <span>★ BOYBERRY / MADRID</span><span>✦ HÒMENS / VALÈNCIA</span><span>♥ PRIDE IS A POWER-UP</span><span>★ INSERT COIN / FREE PLAY</span><span>✦ GAME OVER? NEVER!</span>
       </div>
-      <ol class="leagues">
-        <li style="--medal:#eea978"><span aria-hidden="true">⬟</span><strong>Bronce</strong><small>0–399 PR</small></li>
-        <li style="--medal:#d2e3ed"><span aria-hidden="true">◆</span><strong>Plata</strong><small>400–799 PR</small></li>
-        <li style="--medal:#ffd36d"><span aria-hidden="true">✦</span><strong>Oro</strong><small>800–1199 PR</small></li>
-        <li style="--medal:#7ef1cf"><span aria-hidden="true">⬢</span><strong>Platino</strong><small>1200–1599 PR</small></li>
-        <li style="--medal:#88c7ff"><span aria-hidden="true">◈</span><strong>Diamante</strong><small>1600–1999 PR</small></li>
-        <li style="--medal:#daacff"><span aria-hidden="true">✹</span><strong>Maestro</strong><small>2000–2499 PR</small></li>
-        <li style="--medal:#ff8e9f"><span aria-hidden="true">♛</span><strong>Élite</strong><small>2500–3000 PR</small></li>
-      </ol>
-      <p class="subtle">De Bronce a Diamante se asciende de IV a I. Cada temporada dura 28 días y tu mejor liga desbloquea un emblema y título.</p>
+    </div>
+
+    <section class="content nightlife" id="universo" aria-labelledby="universe-title">
+      <div class="section-head section-head-wide">
+        <span class="section-index">01 // THE NIGHTLIFE FILES</span>
+        <p class="eyebrow">MÁS NEÓN. MÁS ORGULLO. MÁS ARCADE.</p>
+        <h2 id="universe-title">DE LA BARRA <span class="text-pink">AL PIXEL.</span></h2>
+        <p>Una web que parece un flyer de discoteca de 1997: rótulos fluorescentes, letreros de bar, corazones pixelados y guiños a dos rincones emblemáticos del ambiente.</p>
+      </div>
+      <div class="nightlife-grid">
+        <article class="night-card boyberry-card">
+          <span class="night-card-tag">NEON FILE 001 · MADRID</span>
+          <div class="club-symbol" aria-hidden="true">✦<span>♥</span></div>
+          <h3>BOYBERRY<span>_MAD</span></h3>
+          <p>Un homenaje al <strong>verde eléctrico</strong> de su rótulo, a las luces de barra y a la estética del Madrid nocturno. Aquí la partida empieza cuando se enciende el neón.</p>
+          <span class="night-card-foot">MADRID · NIGHT MODE ACTIVATED</span>
+        </article>
+        <article class="night-card homens-card">
+          <span class="night-card-tag">NEON FILE 002 · VALÈNCIA</span>
+          <div class="club-symbol" aria-hidden="true">✶<span>★</span></div>
+          <h3>HÒMENS<span>_VLC</span></h3>
+          <p>Un guiño a <strong>Hòmens Bar</strong> y al ambiente de València: noche morada, destellos fucsias, estética de cartel retro y energía de fiesta.</p>
+          <span class="night-card-foot">VALÈNCIA · PRESS START TO DANCE</span>
+        </article>
+        <article class="night-card pride-card">
+          <span class="night-card-tag">BONUS LEVEL · EVERYWHERE</span>
+          <div class="club-symbol" aria-hidden="true">♥<span>✦</span></div>
+          <h3>PRIDE<span>_MODE</span></h3>
+          <p>Bandera arcoíris, bolas de discoteca, sintetizadores imaginarios, recreativas y <strong>un extra de libertad</strong>. El orgullo también cabe en 8 bits.</p>
+          <span class="night-card-foot">ALL PLAYERS WELCOME · FREE PLAY</span>
+        </article>
+      </div>
+      <p class="not-affiliated">*Referencias estéticas y humorísticas a la vida nocturna LGBTQ+. Escapa del Boyberry es un videojuego ficticio de Ruben’s Team Games, no patrocinado ni afiliado a Boyberry o Hòmens.</p>
+    </section>
+
+    <section class="ranked band" id="ligas" aria-labelledby="league-title">
+      <div class="content">
+        <div class="section-head">
+          <span class="section-index">02 // PLAYER VS THE RANKINGS</span>
+          <p class="eyebrow">EL DESAFÍO ESTÁ SERVIDO</p>
+          <h2 id="league-title">SIETE LIGAS. <span class="text-lime">UN REY DE LA NOCHE.</span></h2>
+          <p>Sube de categoría en carreras Ranked de hasta tres minutos. Compite contra 19 rivales de tu liga, gana puntos de rango (PR) y persigue la posición más alta.</p>
+        </div>
+        <div class="score-banner"><span>🏆 RANKED LOCAL</span><span>◀ 7 LIGAS / 4 DIVISIONES ▶</span><span>HI-SCORE: TÚ DECIDES</span></div>
+        <ol class="leagues">
+          <li style="--medal:#e39a64"><span aria-hidden="true">⬟</span><strong>BRONCE</strong><small>0000–0399 PR</small></li>
+          <li style="--medal:#e1e9fa"><span aria-hidden="true">◆</span><strong>PLATA</strong><small>0400–0799 PR</small></li>
+          <li style="--medal:#ffda50"><span aria-hidden="true">✦</span><strong>ORO</strong><small>0800–1199 PR</small></li>
+          <li style="--medal:#60f4d0"><span aria-hidden="true">⬢</span><strong>PLATINO</strong><small>1200–1599 PR</small></li>
+          <li style="--medal:#62c8ff"><span aria-hidden="true">◈</span><strong>DIAMANTE</strong><small>1600–1999 PR</small></li>
+          <li style="--medal:#ce8dff"><span aria-hidden="true">✹</span><strong>MAESTRO</strong><small>2000–2499 PR</small></li>
+          <li style="--medal:#ff64ae"><span aria-hidden="true">♛</span><strong>ÉLITE</strong><small>2500–3000 PR</small></li>
+        </ol>
+        <p class="subtle ranked-note">✦ De Bronce a Diamante se asciende de IV a I · Temporadas de 28 días · Recompensas conmemorativas por tu mejor liga.</p>
+      </div>
     </section>
 
     <section class="content gallery" id="controles" aria-labelledby="controls-title">
-      <figure><img src="media/menu.webp" alt="Menú del juego en el club Boyberry" width="1280" height="800" loading="lazy"><figcaption>Menú de Escapa del Boyberry</figcaption></figure>
-      <figure><img src="media/ranked.webp" alt="Liga Bronce IV y lista de participantes en Ranked" width="1280" height="800" loading="lazy"><figcaption>Tu liga y sus rivales</figcaption></figure>
-      <div class="control-copy">
-        <p class="eyebrow">Normal y Ranked</p>
-        <h2 id="controls-title">Controles</h2>
-        <dl><div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Cambiar de carril</dd></div>
-          <div><dt><kbd>↑</kbd> <kbd>Espacio</kbd></dt><dd>Saltar</dd></div>
-          <div><dt><kbd>↓</kbd></dt><dd>Deslizarse</dd></div>
-          <div><dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pausar</dd></div></dl>
-        <p class="subtle">En móvil, usa gestos o los botones de la partida. En escritorio, F11 alterna la pantalla completa.</p>
+      <div class="section-head gallery-heading">
+        <span class="section-index">03 // GAME MANUAL</span>
+        <p class="eyebrow">THE BOYBERRY EXPERIENCE</p>
+        <h2 id="controls-title">ASÍ SE JUEGA <span class="text-pink">EN 199X.</span></h2>
+        <p>Dos pantallazos de la máquina. Un montón de obstáculos. ¿Tienes reflejos para llegar hasta el final de la noche?</p>
       </div>
-      <div class="control-copy news">
-        <p class="eyebrow">Versión <span data-version>2.0.1</span></p>
-        <h2>Novedades</h2>
-        <ul><li>Recorridos con más obstáculos y combinaciones de carril, salto y deslizamiento.</li>
-          <li>Ranked, Entrenamiento, temporadas y registro de rondas.</li>
-          <li>Se mantienen los seis poderes y los 700 atuendos de Orslok y Trakatra.</li></ul>
+      <figure class="game-shot">
+        <div class="shot-bar"><span>SCREENSHOT_01.BMP</span><span>GAME MENU</span></div>
+        <img src="media/menu.webp" alt="Pantalla del menú del juego Escapa del Boyberry" width="1280" height="800" loading="lazy">
+        <figcaption>01 // EL MENÚ DE LA NOCHE</figcaption>
+      </figure>
+      <figure class="game-shot">
+        <div class="shot-bar"><span>SCREENSHOT_02.BMP</span><span>RANKED MODE</span></div>
+        <img src="media/ranked.webp" alt="Pantalla de la liga Bronce IV y clasificación Ranked" width="1280" height="800" loading="lazy">
+        <figcaption>02 // PELEA POR LA CLASIFICACIÓN</figcaption>
+      </figure>
+      <div class="manual-panel">
+        <div class="manual-top"><span>PLAYER 01 / CONTROLES</span><span aria-hidden="true">✚</span></div>
+        <dl>
+          <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Cambiar de carril</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>SPACE</kbd></dt><dd>Saltar</dd></div>
+          <div><dt><kbd>↓</kbd></dt><dd>Deslizarse</dd></div>
+          <div><dt><kbd>ESC</kbd> <kbd>P</kbd></dt><dd>Pausar</dd></div>
+        </dl>
+        <p>En móvil, usa gestos o los botones de la partida. En escritorio, F11 alterna la pantalla completa.</p>
+      </div>
+      <div class="manual-panel update-panel">
+        <div class="manual-top"><span>PATCH NOTES / V<span data-version>2.0.1</span></span><span aria-hidden="true">✦</span></div>
+        <ul>
+          <li>Más obstáculos, más combinaciones de carril, salto y deslizamiento.</li>
+          <li>Ranked, Entrenamiento, temporadas e historial de carreras.</li>
+          <li>Seis poderes arcade y una tienda con 700 atuendos.</li>
+          <li>Guarda, exporta e importa tu progreso.</li>
+        </ul>
       </div>
     </section>
 
-    <section class="band content" id="descargas" aria-labelledby="downloads-title">
-      <div class="section-head">
-        <p class="eyebrow">Edición de escritorio</p><h2 id="downloads-title">Descargas</h2>
-        <p>Normal y Ranked se juegan sin conexión en la aplicación. Versión <span data-version>2.0.1</span>.</p>
+    <section class="downloads band" id="descargas" aria-labelledby="downloads-title">
+      <div class="content">
+        <div class="section-head">
+          <span class="section-index">04 // CHOOSE YOUR SYSTEM</span>
+          <p class="eyebrow">TU RECREATIVA. TUS REGLAS.</p>
+          <h2 id="downloads-title">ELIGE TU <span class="text-lime">CARTUCHO.</span></h2>
+          <p>Juega sin conexión en Windows, macOS o Linux. La versión <span data-version>2.0.1</span> incluye Normal y Ranked. Descarga gratis, sin fichas y sin máquinas de cambio.</p>
+        </div>
+        <div class="download-grid">
+          <article data-platform="windows-x64">
+            <span class="cart-number">CARTRIDGE 01 / PC</span><span class="platform-symbol" aria-hidden="true">⊞</span>
+            <h3>WINDOWS</h3><p>x64 · Instalador EXE</p><span class="download-state" role="status">CARGANDO CARTUCHO...</span>
+          </article>
+          <article data-platform="macos-x64">
+            <span class="cart-number">CARTRIDGE 02 / MAC</span><span class="platform-symbol" aria-hidden="true">⌘</span>
+            <h3>MAC INTEL</h3><p>x64 · Aplicación ZIP</p><span class="download-state" role="status">CARGANDO CARTUCHO...</span>
+          </article>
+          <article data-platform="macos-arm64">
+            <span class="cart-number">CARTRIDGE 03 / MAC</span><span class="platform-symbol" aria-hidden="true">◆</span>
+            <h3>APPLE SILICON</h3><p>arm64 · Aplicación ZIP</p><span class="download-state" role="status">CARGANDO CARTUCHO...</span>
+          </article>
+          <article data-platform="linux-x64">
+            <span class="cart-number">CARTRIDGE 04 / LINUX</span><span class="platform-symbol" aria-hidden="true">✳</span>
+            <h3>LINUX</h3><p>x64 · AppImage</p><span class="download-state" role="status">CARGANDO CARTUCHO...</span>
+          </article>
+        </div>
+        <div class="download-bottom">
+          <p class="subtle">✦ Comprueba el archivo con su huella SHA-256. Windows y Linux no tienen firma de distribución; los ZIP de macOS tienen firma ad hoc y no están notarizados.</p>
+          <p id="release-links" class="release-links" hidden><a id="release" hidden>↗ NOTAS DE RELEASE</a> <a id="checksums" hidden>↗ SHA256SUMS.TXT</a></p>
+        </div>
       </div>
-      <div class="download-grid">
-        <article data-platform="windows-x64"><h3>Windows</h3><p>x64 · Instalador EXE</p><span class="download-state">Pendiente de publicación</span></article>
-        <article data-platform="macos-x64"><h3>macOS Intel</h3><p>x64 · Aplicación ZIP</p><span class="download-state">Pendiente de publicación</span></article>
-        <article data-platform="macos-arm64"><h3>macOS Apple Silicon</h3><p>arm64 · Aplicación ZIP</p><span class="download-state">Pendiente de publicación</span></article>
-        <article data-platform="linux-x64"><h3>Linux</h3><p>x64 · AppImage</p><span class="download-state">Pendiente de publicación</span></article>
-      </div>
-      <p id="release-links" class="subtle" hidden><a id="release" hidden>Ver Release</a> <a id="checksums" hidden>SHA-256</a></p>
     </section>
 
     <section class="content faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Preguntas frecuentes</h2>
-      <details><summary>¿Necesito una cuenta para jugar Ranked?</summary><p>Ranked funciona en el dispositivo y se juega contra los rivales de tu liga. El navegador necesita cargar la página al abrirla. La aplicación trae todos sus recursos incluidos.</p></details>
-      <details><summary>¿Puedo pasar mi partida del navegador al escritorio?</summary><p>Sí. En Ajustes, abre Copias de progreso, exporta el JSON e impórtalo desde la otra versión. Cada versión guarda su propio perfil.</p></details>
-      <details><summary>¿Qué pasa si cierro una ronda Ranked?</summary><p>El juego conserva la ronda y recupera su último punto de guardado cuando está disponible. Si eliges abandonarla, pierdes hasta 38 PR.</p></details>
+      <div class="section-head">
+        <span class="section-index">05 // HELP DESK 199X</span>
+        <p class="eyebrow">PREGUNTAS DESDE LA RECREATIVA</p>
+        <h2 id="faq-title">¿GAME OVER? <span class="text-pink">TODAVÍA NO.</span></h2>
+      </div>
+      <details>
+        <summary><span>01</span> ¿Necesito una cuenta para jugar Ranked?</summary>
+        <p>No. Ranked funciona localmente en tu dispositivo. En el navegador necesitas conexión para cargar la página; la aplicación de escritorio incluye sus propios recursos.</p>
+      </details>
+      <details>
+        <summary><span>02</span> ¿Puedo llevar mi partida del navegador al escritorio?</summary>
+        <p>Sí. En Ajustes abre Copias de progreso, exporta tu archivo JSON e impórtalo en la otra versión. Cada una guarda su perfil.</p>
+      </details>
+      <details>
+        <summary><span>03</span> ¿Qué ocurre si cierro una ronda Ranked?</summary>
+        <p>El juego conserva la ronda y recupera su último punto de guardado si está disponible. Si eliges abandonarla, pierdes hasta 38 PR.</p>
+      </details>
+      <details>
+        <summary><span>04</span> ¿Los bares Boyberry y Hòmens participan en el videojuego?</summary>
+        <p>No. Son guiños culturales y estéticos. El juego es una obra ficticia de Ruben’s Team Games y no cuenta con patrocinio ni afiliación de esos locales.</p>
+      </details>
     </section>
+
+    <aside class="closing-banner" aria-label="Jugar Escapa del Boyberry">
+      <span class="closing-label">HIGH SCORE OR GO HOME // FREE PLAY FOREVER</span>
+      <strong>¿UNA ÚLTIMA <span>PARTIDA?</span></strong>
+      <a class="button primary" href="jugar/">▶ PRESS START</a>
+      <span class="closing-heart" aria-hidden="true">♥</span>
+    </aside>
   </main>
-  <footer class="footer"><a href="https://rubensteamgames.es">Ruben’s Team Games</a><a href="#contenido">Volver arriba ↑</a></footer>
+
+  <footer class="footer">
+    <div><span class="footer-head">ESCAPA DEL BOYBERRY</span><span class="footer-sub">© 2026 RUBEN’S TEAM GAMES · HECHO CON PIXELES Y NEÓN</span></div>
+    <div class="footer-links"><a href="https://rubensteamgames.es" rel="noopener noreferrer">RUBENSTEAMGAMES.ES ↗</a><a href="#contenido">VOLVER ARRIBA ↑</a></div>
+  </footer>
 </body>
 </html>
