@@ -1,0 +1,137 @@
+/* Web-only Arcade Shell — lightweight layer over /jugar/.
+   Scoped selectors avoid altering gameplay, physics, HUD or Electron builds. */
+.web-arcade-shell {
+  position: fixed; z-index: 4;
+  top: calc(clamp(60px,11vh,105px) + 10px); left: var(--edge,24px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .45rem;
+  max-width: min(94vw,730px);
+  padding: .35rem;
+  border: 1px solid #ca74de8d;
+  background: #10061edc;
+  box-shadow: 4px 4px 0 #070311a9, 0 0 22px #fe51b928;
+  backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+}
+.web-arcade-badge {
+  color: #ceff80; font: 800 .66rem/1.5 "Courier New",monospace;
+  letter-spacing: .13em; margin: 0 .45rem;
+}
+.web-arcade-shell a, .web-arcade-shell button {
+  min-height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  padding: .45rem .7rem; border: 1px solid #a477b8;
+  color: #fff3ff; background: #251138;
+  font: 750 .63rem/1.4 "Courier New",monospace;
+  text-decoration: none; letter-spacing: .035em;
+  cursor: pointer; border-radius: 0; white-space: nowrap;
+  transition: background .15s, color .15s, transform .15s;
+}
+.web-arcade-shell a:hover, .web-arcade-shell button:hover {
+  background: #bcff66; color: #0e0a16; transform: translateY(-2px);
+}
+.web-arcade-shell a:focus-visible, .web-arcade-shell button:focus-visible,
+#web-arcade-guide button:focus-visible {
+  outline: 3px dashed #fff277; outline-offset: 3px;
+}
+.web-arcade-shell .web-arcade-home { border-color: #c2ff6c; color: #cbfc7c; }
+.web-arcade-shell .web-arcade-help { border-color: #ff6ad4; }
+.web-arcade-shell .web-arcade-fullscreen { color: #7ff7ff; border-color: #72dcf6; }
+body[data-mode="run"] .web-arcade-shell,
+body[data-mode="intro"] .web-arcade-shell {
+  display: none !important;
+}
+body[data-mode="menu"] .topbar {
+  border-bottom-color: #ff52b88a;
+  box-shadow: 0 2px 0 #f051a82a;
+}
+body[data-mode="menu"] #menu h1 em {
+  color: #c7ff67;
+  text-shadow: 2px 3px 0 #b32180, 0 0 .5em #a0ff5b73;
+}
+body[data-mode="menu"] #menu::before {
+  content: "★ WEB ARCADE / NIGHT SHIFT 199X";
+  display: block; margin-bottom: 15px;
+  color: #fc8ee2; font: 800 .7rem/1.5 "Courier New",monospace;
+  letter-spacing: .15em; text-shadow: 0 0 8px #f445a25a;
+}
+body[data-mode="menu"] #menu #play {
+  box-shadow: 5px 5px 0 #7f226a, 0 0 27px #8fff4d29;
+}
+body[data-mode="menu"] .screen-grain { pointer-events: none; }
+body[data-mode="menu"] .club { text-shadow: 0 0 14px #4eff4f73; }
+#web-arcade-guide {
+  box-sizing: border-box;
+  width: min(94vw,650px); max-width: none; max-height: 92dvh;
+  overflow: auto; margin: auto; padding: clamp(1.2rem,4vw,2.4rem);
+  border: 3px solid #ff7bde;
+  color: #fff8ff; background:
+    linear-gradient(160deg, #39144b, #0d0a1a 72%);
+  box-shadow: 0 0 0 6px #0e0415,0 0 80px #ff5ac666;
+  font-family: system-ui, sans-serif;
+}
+#web-arcade-guide::backdrop { background: #05020bea; backdrop-filter: blur(6px); }
+#web-arcade-guide .web-guide-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .6rem; padding-bottom: 1rem; border-bottom: 1px dashed #a970ba;
+}
+#web-arcade-guide .web-guide-header span { font: 800 .65rem/1.5 "Courier New",monospace; color: #b8ff6a; }
+#web-arcade-guide .web-guide-header button,
+#web-arcade-guide .web-guide-continue {
+  background: #301143; border: 1px solid #dd83ed;
+  color: #f7d8ff; cursor: pointer;
+  font: 800 .72rem/1.3 "Courier New",monospace; padding: .75rem .9rem;
+  transition: background .17s, color .17s;
+}
+#web-arcade-guide .web-guide-header button:hover,
+#web-arcade-guide .web-guide-continue:hover {
+  background: #bcff66; color: #140c22;
+}
+#web-arcade-guide h2 {
+  margin: 1.6rem 0 1rem; color: #fff;
+  font: 900 clamp(2.2rem,7vw,4.2rem)/1.05 Impact,system-ui,sans-serif;
+  letter-spacing: -.03em; text-shadow: 4px 4px 0 #682560;
+}
+#web-arcade-guide h2 em { font-style: normal; color: #caff5f; }
+#web-arcade-guide > p { line-height: 1.65; color: #e8d9ed; }
+#web-arcade-guide .web-guide-keys { display: grid; gap: .7rem; margin: 1.4rem 0; }
+#web-arcade-guide .web-guide-keys > div {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .45rem;
+  min-height: 45px; border-bottom: 1px solid #66407c;
+  padding-bottom: .6rem;
+}
+#web-arcade-guide kbd {
+  background: #251035; color: #e7ffad;
+  padding: .35rem .5rem; border: 1px solid #a678bc;
+  font: 800 .75rem/1.2 "Courier New",monospace;
+  min-width: 2rem; text-align: center;
+}
+#web-arcade-guide .web-guide-keys span { margin-left: .5rem; font-size: .95rem; }
+#web-arcade-guide .web-guide-note { color: #c6b7d1; font-size: .9rem; }
+#web-arcade-guide .web-guide-continue {
+  color: #1a1321; border-color: #d3ff9f; background: #c1fa6e;
+  display: block; width: 100%; margin-top: 1.6rem;
+  font-size: .85rem;
+}
+@media (max-width:720px) {
+  .web-arcade-shell {
+    top: calc(clamp(60px,11vh,105px) + 7px);
+    left: var(--edge,12px); gap: .35rem; padding: .25rem;
+  }
+  .web-arcade-badge { display: none; }
+  .web-arcade-shell a, .web-arcade-shell button {
+    min-height: 32px; padding: .38rem .5rem; font-size: .59rem;
+  }
+  body[data-mode="menu"] #menu::before { font-size: .55rem; margin-bottom: 8px; }
+}
+@media (max-width:430px) {
+  .web-arcade-shell { max-width: calc(100vw - 2*var(--edge,12px)); }
+  .web-arcade-shell a, .web-arcade-shell button {
+    font-size: .53rem; padding: .36rem .37rem;
+  }
+  .web-arcade-shell .web-arcade-fullscreen { font-size: .46rem; }
+  body[data-mode="menu"] #menu::before { display:none; }
+}
+@media (max-height:620px) {
+  body[data-mode="menu"] #menu::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .web-arcade-shell a, .web-arcade-shell button { transition: none; }
+}

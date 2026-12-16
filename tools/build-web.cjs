@@ -39,6 +39,16 @@ async function main(){
     await fs.mkdir(dirname(target),{recursive:true});
     await fs.cp(join(root,name),target,{recursive:true});
   }
+  // Web-only chrome for /jugar/: help, fullscreen and a way home.
+  // Inject into the generated HTML, never into index.html used by Electron.
+  const webGameIndex=join(game,'index.html');
+  const nativeGameMarkup=await fs.readFile(webGameIndex,'utf8');
+  if(!nativeGameMarkup.includes('</head>')||!nativeGameMarkup.includes('</body>'))
+    throw new Error('No se puede integrar la barra web: HTML del juego inválido');
+  const webGameMarkup=nativeGameMarkup
+    .replace('</head>', '  <link rel="stylesheet" href="../game-shell.css">\n</head>')
+    .replace('</body>', '  <script defer src="../game-shell.js"></script>\n</body>');
+  await fs.writeFile(webGameIndex,webGameMarkup);
   let manifest;
   try {manifest=await releaseManifest();}
   catch(error){console.warn(error.message);manifest={version,assets:{},status:'unverified'};}

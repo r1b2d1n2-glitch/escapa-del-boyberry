@@ -45,3 +45,26 @@ jobs:
           grep -q 'loader.js' /tmp/boyberry-game.html
           curl -fsS "$base/jugar/vendor/three.min.js" -o /tmp/boyberry-three.js
           test -s /tmp/boyberry-three.js
+          # Verify the upgraded site and that the web-only toolbar was injected.
+          grep -q 'arcade-plus.js' /tmp/boyberry-home.html
+          grep -q 'game-shell.js' /tmp/boyberry-game.html
+          curl --retry 6 --retry-all-errors --retry-delay 3 -fsS "$base/arcade-plus.css" -o /tmp/boyberry-plus.css
+          grep -q 'trainer-machine' /tmp/boyberry-plus.css
+          curl --retry 6 --retry-all-errors --retry-delay 3 -fsS "$base/arcade-plus.js" -o /tmp/boyberry-plus.js
+          grep -q 'data-arcade-action' /tmp/boyberry-plus.js
+          curl --retry 6 --retry-all-errors --retry-delay 3 -fsS "$base/game-shell.js" -o /tmp/boyberry-game-shell.js
+          grep -q 'requestFullscreen' /tmp/boyberry-game-shell.js
+          curl --retry 6 --retry-all-errors --retry-delay 3 -fsS "$base/version.json" -o /tmp/boyberry-version.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/boyberry-version.json', encoding='utf-8') as file:
+              info = json.load(file)
+          assert info['version'] == '2.0.1', 'Unexpected version'
+          assert info['status'] == 'published', 'Downloads not published'
+          for platform in ('windows-x64','macos-x64','macos-arm64','linux-x64'):
+              asset = info['assets'][platform]
+              assert asset['name'].startswith('escapa-del-boyberry-2.0.1-')
+              assert asset['url'].startswith('https://github.com/r1b2d1n2-glitch/escapa-del-boyberry/releases/download/v2.0.1/')
+          assert info['checksums'].endswith('/SHA256SUMS.txt')
+          print('Site, game and 4 release links verified')
+          PY
