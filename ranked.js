@@ -1,13 +1,12 @@
 (() => {
   const {config,integer,rank,seasonAt,standings}=window.boyberryRankRules;
-  const {roster,simulate}=window.boyberryRivals;
+  const {roster,createRace}=window.boyberryRivals;
   const {seedNumber}=window.boyberryRules;
   const isObject=value=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
   const validSeason=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000;
   const validId=value=>typeof value==='string'&&/^[a-z0-9:-]{1,120}$/i.test(value);
   const validScore=entry=>isObject(entry)&&validId(entry.id)&&
-    ['score','distance','clean','errors','seconds'].every(key=>Number.isSafeInteger(entry[key])&&entry[key]>=0)&&
-    entry.score<=5640&&entry.distance<=5400&&entry.clean<=675&&entry.errors<=1000&&entry.seconds<=config.duration;
+    ['score','distance','clean','errors','seconds'].every(key=>Number.isSafeInteger(entry[key])&&entry[key]>=0);
   const sanitizeRecords=(values,valid,limit)=>Array.isArray(values)?values.filter(valid).slice(-limit):[];
   const validRival=r=>isObject(r)&&validId(r.id)&&typeof r.alias==='string'&&r.alias.length<=40&&
     typeof r.avatar==='string'&&r.avatar.length<=8&&/^#[a-f0-9]{6}$/i.test(r.color)&&
@@ -17,8 +16,9 @@
     new Set(profiles.map(profile=>profile.id)).size===19;
   const validMatch=r=>isObject(r)&&validId(r.id)&&validSeason(r.season)&&Number.isSafeInteger(r.number)&&r.number>0&&
     Number.isInteger(r.group)&&r.group>=0&&r.group<=21&&Number.isSafeInteger(r.seed)&&r.seed>=0&&r.seed<=0xffffffff&&
-    Number.isInteger(r.version)&&r.version>0&&validRoster(r.profiles)&&Array.isArray(r.results)&&r.results.length===19&&
-    r.results.every((entry,index)=>validScore(entry)&&entry.id===r.profiles[index].id);
+    [1,config.version].includes(r.version)&&validRoster(r.profiles)&&
+    (r.version===config.version||Array.isArray(r.results)&&r.results.length===19&&
+      r.results.every((entry,index)=>validScore(entry)&&entry.id===r.profiles[index].id));
   const validRound=r=>isObject(r)&&validId(r.id)&&validSeason(r.season)&&
     Number.isInteger(r.before)&&r.before>=0&&r.before<=config.maxPR&&
     Number.isInteger(r.after)&&r.after>=0&&r.after<=config.maxPR&&
@@ -34,11 +34,14 @@
     const groups={};
     for(let i=0;i<22;i++)if(validRoster(source.groups?.[i]))groups[i]=source.groups[i];
     const pending=validMatch(source.pending)&&source.pending.season===season?source.pending:null;
+    const history=sanitizeRecords(source.history,validRound,config.historyLimit);
+    const personalBest=Math.max(integer(source.personalBest),integer(source.record),
+      ...history.map(round=>round.entries.find(entry=>entry.id==='player')?.score??0));
     return {
       season,observed:Math.max(season,validSeason(source.observed)?source.observed:season),
-      pr,best:Math.max(pr,integer(source.best,config.maxPR)),record:integer(source.record,5640),
+      pr,best:Math.max(pr,integer(source.best,config.maxPR)),record:integer(source.record),personalBest,
       serial:Math.max(integer(source.serial),pending?.number??0),groups,pending,
-      history:sanitizeRecords(source.history,validRound,config.historyLimit),
+      history,
       archive:sanitizeRecords(source.archive,validArchive,100000),
       prizes:sanitizeRecords(source.prizes,validReward,100000),
       settled:integer(source.settled)
@@ -73,20 +76,23 @@
     const id=[state.season,group,number,config.version].join(':');
     const seed=seedNumber('ranked:'+id);
     const round={id,season:state.season,group,number,seed,version:config.version,profiles:groupOf(state)};
-    state.pending={...round,results:simulate(round,round.profiles)};
+    state.pending=round;
     return state.pending;
   }
   function finish(state,id,player,{abandon=false,now=Date.now()}={}) {
     const round=state.pending;
-    if(!round || round.id!==id || round.number<=state.settled || (round.version!==config.version&&!abandon))return null;
-    const entries=abandon?[]:standings(round.results,player);
+    if(!round || round.id!==id || round.number<=state.settled)return null;
+    const entries=abandon?[]:standings(createRace(round).sample(player.seconds),player);
     const mine=entries.find(entry=>entry.id==='player');
     const before=state.pr;
     state.pr=integer(before+(abandon?config.abandon:mine.pr),config.maxPR);
     state.best=Math.max(state.best,state.pr);
-    if(mine)state.record=Math.max(state.record,mine.score);
+    if(mine){
+      state.record=Math.max(state.record,mine.score);
+      state.personalBest=Math.max(state.personalBest,mine.score);
+    }
     const summary={id,season:round.season,seed:round.seed,before,after:state.pr,
-      status:abandon?'abandoned':'completed',entries,profiles:round.profiles};
+      record:state.personalBest,status:abandon?'abandoned':'completed',entries,profiles:round.profiles};
     state.history.push(summary);
     state.history=state.history.slice(-config.historyLimit);
     state.settled=round.number;

@@ -38,13 +38,19 @@
       <div class="menu-actions">
         <button id="play" class="primary" type="button" disabled>
           <span class="play-icon" aria-hidden="true"></span>
-          <span>JUGAR NORMAL</span>
+          <span>JUGAR</span>
           <kbd aria-hidden="true">ESPACIO</kbd>
         </button>
-        <button id="open-rank" class="utility menu-tile rank-entry" type="button" disabled>
-          <span class="league-mark" aria-hidden="true">⬟</span>
-          <span><strong>RANKED</strong><small id="rank-menu-label">Tu liga · Bronce IV</small></span>
-        </button>
+        <div class="menu-modes">
+          <button id="open-rank" class="utility menu-tile" type="button" disabled>
+            <span class="league-mark" aria-hidden="true">⬟</span>
+            <span><strong>CLASIFICACIÓN</strong><small id="rank-menu-label">Tu liga · Bronce IV</small></span>
+          </button>
+          <button id="play-practice" class="utility menu-tile" type="button" disabled>
+            <span class="league-mark" aria-hidden="true">◇</span>
+            <span><strong>ENTRENAMIENTO</strong><small>Practica el recorrido</small></span>
+          </button>
+        </div>
         <div class="menu-shop">
           <button id="open-shop" class="utility menu-tile" type="button" disabled>
             <span class="diamond menu-gem" aria-hidden="true"></span>
@@ -56,6 +62,7 @@
           </button>
         </div>
       </div>
+      <p id="play-status" role="status"></p>
       <p id="load-status" role="status">Cargando la escena 3D…</p>
       <p class="best-line">Récord <strong id="best">—</strong></p>
       <p class="arcade-note">6 dispositivos de laboratorio · 350 atuendos nuevos para Orslok</p>
@@ -76,13 +83,14 @@
         <div><small>TRAKAMONEDAS</small><strong id="final-coins">+0</strong></div>
       </div>
       <div class="actions">
-        <button id="retry" class="primary" type="button"><span aria-hidden="true">↻</span>REINTENTAR</button>
+        <button id="retry" class="primary" type="button"><span aria-hidden="true">↻</span>JUGAR OTRA VEZ</button>
         <button id="gameover-rank" class="utility" type="button" hidden>CLASIFICACIÓN</button>
         <button id="return-menu" class="utility" type="button">MENÚ</button>
         <button id="gameover-shop" class="utility" type="button">TIENDA DE SKINS</button>
         <span class="shortcut"><kbd>R</kbd> o <kbd>ESPACIO</kbd></span>
       </div>
       <p id="rank-final" class="best-line" role="status" hidden></p>
+      <div id="rank-result-summary"></div>
       <p id="run-seed" class="best-line"></p>
     </section>
 
@@ -97,10 +105,17 @@
     <section id="hud" aria-label="Marcador" hidden>
       <div class="hud-card"><span>PRUEBAS ROBADAS</span><strong id="tests">0</strong></div>
       <div id="zone-label" class="zone-label"></div>
-      <div id="rank-clock" class="hud-card" hidden><span>RANKED</span><strong>3:00</strong></div>
       <div class="hud-card hud-score"><span>PUNTOS</span><strong id="score">0</strong></div>
       <div class="hud-card"><span>DISTANCIA</span><strong id="distance">0 m</strong></div>
     </section>
+    <aside id="live-rank" aria-label="Clasificación en directo" hidden>
+      <header><strong id="live-rank-place">1 / 20</strong><span id="live-rank-league"></span></header>
+      <p id="live-rank-zone"></p>
+      <p id="live-rank-score"></p>
+      <ol id="live-rank-neighbors" aria-label="Rivales cercanos"></ol>
+      <p id="live-rank-gap"></p>
+      <p id="live-rank-notice" role="status"></p>
+    </aside>
     <section id="power-hud" class="power-hud" aria-label="Poderes activos"></section>
     <p id="power-notice" class="power-notice" role="status" aria-live="polite" hidden></p>
     <nav id="run-controls" class="run-controls" aria-label="Controles de la carrera">
@@ -160,10 +175,9 @@
   </dialog>
   <dialog id="rank-dialog" aria-labelledby="rank-title">
     <div class="rank-shell">
-      <header class="rank-header"><h2 id="rank-title">Ranked</h2>
+      <header class="rank-header"><h2 id="rank-title">CLASIFICACIÓN</h2>
         <button id="close-rank" type="button" class="utility" aria-label="Cerrar Ranked">✕</button></header>
       <div class="rank-actions">
-        <button id="rank-play" type="button" class="primary">Jugar Ranked</button>
         <button id="rank-practice" type="button" class="utility">Entrenamiento</button>
       </div>
       <section id="rank-recover" hidden>

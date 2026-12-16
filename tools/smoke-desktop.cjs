@@ -90,13 +90,14 @@ async function main(){
     await b.click('close-wardrobe');
     await b.click('open-rank');
     await b.wait("document.querySelector('#rank-dialog').open && document.querySelectorAll('#rank-contents tbody tr').length===20");
-    await b.click('rank-play');
+    if(await b.evaluate("Boolean(document.getElementById('rank-play'))"))await b.click('rank-play');
+    else {await b.click('close-rank');await b.click('play');}
     await b.wait("document.body.dataset.mode==='run' && document.getElementById('distance').textContent!=='0 m'");
     await b.wait("document.getElementById('soundtrack').currentTime>0.1");
     await b.click('pause');
     await b.wait("document.body.dataset.mode==='paused'");
     prepared=await b.evaluate(progress);
-    assert.equal(prepared.results.length,19);
+    assert.equal(prepared.profiles.length,19);
   });
   await app(async b=>{
     assert.deepEqual(await b.evaluate(progress),prepared);

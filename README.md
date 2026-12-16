@@ -1,6 +1,6 @@
 # Escapa del Boyberry
 
-Runner 3D de Ruben’s Team Games. Corre por el club, esquiva al perseguidor y recoge pruebas, monedas y seis poderes arcade. La versión 2.0.1 añade recorridos más densos, Ranked local y distribución web y de escritorio.
+Runner 3D de Ruben’s Team Games. Corre por el club, esquiva al perseguidor y recoge pruebas, monedas y seis poderes arcade. La edición web incorpora Ranked Infinito. Los instaladores se distribuyen en las Releases de GitHub.
 
 [Descargas y versiones publicadas en GitHub](https://github.com/r1b2d1n2-glitch/escapa-del-boyberry/releases) · [Ruben’s Team Games](https://rubensteamgames.es)
 
@@ -23,7 +23,7 @@ En móvil puedes deslizar el dedo o usar los botones de la partida. Usa un naveg
 
 ## Ranked
 
-Juega hasta tres minutos contra 19 rivales de tu división. Normal mantiene su carrera abierta. Entrenamiento usa la dificultad de tu división y no modifica los puntos ni el historial competitivo. Los 700 atuendos y seis poderes permanecen en el juego. Ranked usa un intervalo de poderes un 55 % mayor.
+Pulsa **JUGAR** para competir contra 19 rivales de tu división hasta que Trakatra te atrape. La clasificación en directo muestra tu puesto, rivales cercanos, diferencia de puntuación y PR estimados. Desde **CLASIFICACIÓN** puedes entrar en Entrenamiento, consultar el historial o reanudar una carrera guardada. Entrenamiento usa la dificultad de tu división sin alterar los PR.
 
 | Liga | PR | Divisiones |
 |---|---:|---|
@@ -35,9 +35,9 @@ Juega hasta tres minutos contra 19 rivales de tu división. Normal mantiene su c
 | Maestro | 2000–2499 | Única |
 | Élite | 2500–3000 | Única |
 
-La puntuación competitiva suma metros completos y 4 puntos por desafío limpio, con un máximo de 240 de bonificación. Se clasifica por puntos, distancia y menos errores. Los empates comparten posición. El puesto concede o resta `redondear(42 − 4 × puesto)` PR. Un abandono confirmado resta hasta 38 PR y mantiene los límites de 0 y 3000.
+La puntuación competitiva suma metros completos y 4 puntos por desafío limpio, con una bonificación máxima de 240 puntos o el 16 % de la distancia, el mayor de ambos límites. Se clasifica por puntos, distancia y menos errores. Los empates comparten posición. El puesto concede o resta `redondear(42 − 4 × puesto)` PR. Un abandono confirmado resta hasta 38 PR y mantiene los límites de 0 y 3000.
 
-Las temporadas duran 28 días. Cada cierre conserva el historial y entrega un emblema y título según el mejor rango. El siguiente tramo comienza con el 75 % de los PR, redondeado. En Ajustes puedes exportar e importar una copia JSON. El navegador y Electron tienen perfiles distintos. El guardado depende del dispositivo y se puede modificar con acceso al almacenamiento local.
+Los puestos 1–4 señalan zona de ascenso. Los puestos 15–20 señalan zona de descenso. Las divisiones cambian al cruzar el umbral correspondiente de PR. Las temporadas duran 28 días. Cada cierre conserva el historial y entrega un emblema y título según el mejor rango. El siguiente tramo comienza con el 75 % de los PR, redondeado. En Ajustes puedes exportar e importar una copia JSON. El navegador y Electron tienen perfiles distintos. El guardado depende del dispositivo y se puede modificar con acceso al almacenamiento local.
 
 ## Compilar
 

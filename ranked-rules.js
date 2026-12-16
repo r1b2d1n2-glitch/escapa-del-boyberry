@@ -1,6 +1,6 @@
 (() => {
   const config=Object.freeze({
-    version:1, duration:180, seasonDays:28, epoch:Date.UTC(2026,0,1),
+    version:2, seasonDays:28, epoch:Date.UTC(2026,0,1),
     resetFactor:.75, maxPR:3000, abandon:-38, maxBonus:240, perClean:4, historyLimit:40
   });
   const leagues=[
@@ -30,13 +30,14 @@
       floor,next,progress:Math.min(1,(points-floor)/(next-floor)) };
   }
   function performance({distance,clean,errors,seconds}) {
-    const meters=integer(distance,Math.ceil(config.duration*30));
+    const meters=integer(distance,Math.floor(Number.MAX_SAFE_INTEGER/2));
     const safeClears=integer(clean,Math.ceil(meters/8));
-    return {distance:meters,clean:safeClears,errors:integer(errors,1000),seconds:integer(seconds,config.duration),
-      score:meters+Math.min(config.maxBonus,safeClears*config.perClean)};
+    return {distance:meters,clean:safeClears,errors:integer(errors),seconds:integer(seconds),
+      score:meters+Math.min(Math.max(config.maxBonus,Math.floor(meters*.16)),safeClears*config.perClean)};
   }
   const compare=(a,b)=>b.score-a.score||b.distance-a.distance||a.errors-b.errors;
   const deltaAt=place=>Math.round(42-4*place);
+  const zone=place=>place<=4?'promotion':place>=15?'danger':place>=11?'risk':'neutral';
   function standings(rivals,player) {
     const entries=[...rivals,{id:'player',...performance(player)}].sort(compare);
     for(let i=0;i<entries.length;){
@@ -47,5 +48,5 @@
     }
     return entries;
   }
-  window.boyberryRankRules={config,leagues,rank,integer,seasonAt,seasonEnd,performance,standings,deltaAt};
+  window.boyberryRankRules={config,leagues,rank,integer,seasonAt,seasonEnd,performance,standings,deltaAt,zone};
 })();

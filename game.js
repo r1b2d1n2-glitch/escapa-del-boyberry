@@ -153,7 +153,7 @@
       'open-settings','close-settings','club-settings','music-volume','effects-volume','music-value',
       'effects-value','graphics-quality','zone-label','reduce-motion','reduce-flashes','intro','skip-intro','hint','best','run-seed','loss-reason',
       'milk-warning','milk-lens','milk-intensity','power-hud','power-notice','score','final-score',
-      'open-rank','rank-menu-label','rank-clock','rank-final','gameover-rank','return-menu','leave-run','ending'
+      'open-rank','rank-menu-label','rank-final','gameover-rank','return-menu','leave-run','ending','play-status'
     ].map(id => [id, byId(id)]));
     const warningBar = ui.warning.querySelector('i');
     const progress = await window.openBoyberryProgress();
@@ -204,6 +204,7 @@
       milkLens.setReduced(settings.milk==='reduced');
       ui['reduce-motion'].checked=settings.motion;
       document.body.dataset.reducedMotion=String(settings.motion);
+      document.body.dataset.reducedFlashes=String(settings.flashes);
       ui['reduce-flashes'].checked=settings.flashes;
     }
     function saveSetting(key,value) {
@@ -252,7 +253,7 @@
     const rankRules=window.boyberryRankRules;
     const checkpoint=window.boyberryCheckpoint.create(progress.storageScope);
     const rankRows=[];
-    let activeRound=null, releaseRankLock=null, rankInputs=[], rankTick=0, markedClock=-1;
+    let activeRound=null, releaseRankLock=null, rankInputs=[], rankTick=0, liveRace, markedStandings=-1;
     async function acquireRankLock(){
       if(!window.navigator.locks?.request)return true;
       return new Promise(resolve=>{
@@ -267,41 +268,69 @@
       releaseRankLock=null;
     }
     function storeCheckpoint(){
-      if(activeRound&&!replaying&&(state.mode==='run'||state.mode==='paused'))checkpoint.write(activeRound,rankTick,rankInputs);
+      if(activeRound&&!replaying&&(state.mode==='run'||state.mode==='paused')&&
+        checkpoint.write(activeRound,rankTick,rankInputs))rankInputs=[];
     }
+    let startingRanked=false;
     async function playRanked(){
-      if(!await acquireRankLock())throw new Error('Ya hay una ronda abierta en otra ventana.');
+      if(startingRanked || activeRound)return false;
+      startingRanked=true;
       try{
-        const round=await progress.startRanked();
-        if(!round){unlockRank();return false;}
-        begin('ranked',round);
-        syncProgress();
-        storeCheckpoint();
-        return true;
-      }catch(error){unlockRank();throw error;}
+        if(!await acquireRankLock())throw new Error('Ya hay una ronda abierta en otra ventana.');
+        try{
+          const round=await progress.startRanked();
+          if(!round){unlockRank();return false;}
+          begin('ranked',round);
+          syncProgress();
+          storeCheckpoint();
+          return true;
+        }catch(error){unlockRank();throw error;}
+      }finally{startingRanked=false;}
+    }
+    async function playFromMenu(){
+      if(startingRanked||activeRound)return;
+      ui['play-status'].textContent='';
+      audio.unlock();
+      try{
+        if(!await playRanked()&&progress.state.ranked.pending)await rankUI.open();
+      }catch(error){
+        ui['play-status'].textContent=error.message||'No se pudo iniciar la carrera.';
+      }
     }
     function practiceRanked(){
+      if(startingRanked||activeRound)return false;
       begin('practice');
       return true;
     }
     function recoverRanked(round,check=false){
-      const saved=round?.version===rankRules.config.version&&checkpoint.read(round);
-      if(check)return Boolean(saved);
-      return resumeCheckpoint(round,saved);
+      if(check)return Boolean(round&&checkpoint.header(round));
+      return resumeCheckpoint(round);
     }
-    async function resumeCheckpoint(round,saved){
-      if(!saved)return false;
+    async function resumeCheckpoint(round){
+      if(!round)return false;
       if(!await acquireRankLock())throw new Error('Ya hay una ronda abierta en otra ventana.');
       let ok=false;
       try{
         await progress.refreshRanked();
         if(progress.state.ranked.pending?.id!==round.id)return false;
+        const saved=checkpoint.read(round);
+        if(!saved)return false;
+        if(saved.final){
+          begin('ranked',round);
+          const {stats,reason,runId:receiptId}=saved.final;
+          Object.assign(state,stats);
+          runId=receiptId;
+          capture(reason);
+          ok=true;
+          return true;
+        }
         replaying=true;replayFailed=false;
         begin('ranked',round);
         let input=0;
         for(let tick=0;tick<=saved.tick&&!replayFailed;tick++){
+          if(tick>0&&tick%2400===0)await new Promise(resolve=>setTimeout(resolve,0));
           while(saved.inputs[input]?.[0]===tick){
-            command(saved.inputs[input++][1]);
+            command(saved.inputs[input++][1],true);
           }
           if(tick<saved.tick)step(rules.step);
         }
@@ -310,7 +339,7 @@
           clearTrack();setMode('menu');
           return false;
         }
-        rankInputs=saved.inputs;
+        rankInputs=[];
         rankTick=saved.tick;
         syncProgress();
         updateHUD();
@@ -319,6 +348,9 @@
       }finally{replaying=false;if(!ok){activeRound=null;unlockRank();}}
     }
     async function abandonPending(id){
+      const pending=progress.state.ranked.pending;
+      if(pending?.id===id&&checkpoint.header(pending)?.final)
+        throw new Error('La carrera ya terminó. Usa Reanudar para guardar el resultado.');
       const isCurrent=activeRound?.id===id;
       if(!isCurrent&&!await acquireRankLock())throw new Error('Pausa y abandona desde la ventana donde se está jugando.');
       try{
@@ -327,8 +359,9 @@
         return result;
       }finally{unlockRank();}
     }
+    const liveRankUI=window.makeBoyberryLiveRankUI(byId('live-rank'));
     const rankUI=window.makeBoyberryRankedUI(progress,{
-      start:playRanked,practice:practiceRanked,resume:recoverRanked,abandon:abandonPending,changed:syncProgress
+      practice:practiceRanked,resume:recoverRanked,abandon:abandonPending,changed:syncProgress
     });
 
     function meters(value) { return numberFormat.format(Math.floor(value)) + ' m'; }
@@ -428,9 +461,11 @@
 
     function begin(queue='normal',round=null) {
       activeRound=round;
-      rankInputs=[];rankTick=0;markedClock=-1;
+      rankInputs=[];rankTick=0;markedStandings=-1;
+      liveRace=round?window.boyberryRivals.createRace(round):null;
+      liveRankUI.reset(round?.profiles??[]);
       const profile=window.boyberryDifficulty.profile(queue,
-        round?.group??rankRules.rank(progress.state.ranked.pr).key);
+        round?.group??rankRules.rank(progress.state.ranked.pr).key,round?.version);
       if(!replaying)audio.unlock();
       runId = window.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
       const chosen=new URLSearchParams(window.location?.search || '').get('semilla');
@@ -480,14 +515,13 @@
     }
 
     function updateHUD() {
-      const competitive=state.queue!=='normal'&&(state.mode==='run'||state.mode==='paused');
-      ui['rank-clock'].hidden=!competitive;
-      if(competitive){
-        const seconds=Math.max(0,Math.ceil(rankRules.config.duration-state.elapsed));
-        if(markedClock!==seconds){
-          markedClock=seconds;
-          ui['rank-clock'].querySelector('strong').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-        }
+      const showLive=Boolean(liveRace&&state.mode==='run'&&!replaying);
+      liveRankUI.show(showLive);
+      const slice=Math.floor(state.elapsed*4);
+      if(showLive&&slice!==markedStandings){
+        markedStandings=slice;
+        liveRankUI.render(rankRules.standings(liveRace.sample(state.elapsed),state),
+          progress.state.ranked.pr,state.elapsed);
       }
       if (markedTests !== state.tests) {
         markedTests = state.tests;
@@ -512,17 +546,23 @@
       ui.impact.style.opacity = String(settings.flashes ? 0 : state.shake*.53);
     }
 
-    function capture(reason,completedTimer=false) {
+    function capture(reason) {
       if (state.mode !== 'run') return;
       if(replaying){replayFailed=true;return;}
-      if(!completedTimer)audio.play('capture');
+      audio.play('capture');
       const round=activeRound;
       const practice=state.queue==='practice';
       const resultInput={id:round?.id,distance:state.distance,clean:state.clean,errors:state.errors,seconds:state.elapsed};
       const finalScore=Math.floor(state.score);
       const earned=state.tests*COINS_PER_TEST;
+      if(round){
+        const {distance,clean,errors,elapsed,tests,score}=state;
+        checkpoint.writeFinal(round,rankTick,{stats:{distance,clean,errors,elapsed,tests,score},reason,runId});
+      }
       clearTrack();
-      ui.ending.textContent=completedTimer?'RONDA COMPLETADA':'¡TRAKATRA TE HA ATRAPADO!';
+      ui.gameover.dataset.competitive=String(Boolean(round));
+      ui.gameover.dataset.settled='false';
+      ui.ending.textContent='¡TRAKATRA TE HA ATRAPADO!';
       ui['final-tests'].textContent = numberFormat.format(state.tests);
       ui['final-distance'].textContent = meters(state.distance);
       ui['final-score'].textContent=numberFormat.format(round||practice?rankRules.performance(resultInput).score:finalScore);
@@ -534,6 +574,7 @@
       ui['gameover-rank'].hidden=!round;
       ui['gameover-rank'].disabled=Boolean(round);
       rankUI.remember(null);
+      byId('rank-result-summary').textContent='';
       const completed = runId;
       runId = null;
       finishedRun = completed;
@@ -549,10 +590,12 @@
         ui['rank-final'].textContent=mine.place+'º · '+(delta>0?'+':'')+delta+' PR · '+result.after+' PR · '+rankRules.rank(result.after).label;
         ui['final-coins'].textContent='+'+numberFormat.format(coins);
         rankUI.remember(result);
+        rankUI.renderResults(result,byId('rank-result-summary'));
+        ui.gameover.dataset.settled='true';
       }).catch(()=>{
         if(finishedRun!==completed)return;
         ui['final-coins'].textContent='Error al guardar';
-        if(round)ui['rank-final'].textContent='La ronda quedó pendiente. Puedes recuperarla desde Ranked.';
+        if(round)ui['rank-final'].textContent='La ronda quedó pendiente. Puedes recuperarla desde Clasificación.';
       }).finally(()=>{
         if(!round)return;
         activeRound=null;
@@ -785,10 +828,7 @@
         if(!cleared.contact&&!modifiers.flying&&!landing&&
           (!cleared.projectile||Math.abs(state.lastError-cleared.distance)>8))state.clean++;
       }
-      if(state.queue!=='normal'&&state.elapsed>=rankRules.config.duration-1e-8){
-        state.elapsed=rankRules.config.duration;
-        capture('Has completado el límite de tres minutos.',true);
-      }else if(activeRound&&!replaying&&rankTick%120===0)storeCheckpoint();
+      if(activeRound&&!replaying&&rankTick%120===0)storeCheckpoint();
     }
 
     function tryAction(action){
@@ -799,9 +839,11 @@
       audio.play(action);
       return true;
     }
-    function command(action) {
+    function command(action,fromReplay=false) {
+      if(replaying&&!fromReplay)return;
       if(state.mode==='intro'){startRun();return;}
       if(state.mode!=='run')return;
+      if(action==='pause'){buffered=null;return;}
       if(activeRound&&!replaying)rankInputs.push([rankTick,action]);
       if(action==='left' || action==='right'){
         // El aterrizaje dura menos de un segundo y mantiene el carril seguro
@@ -816,7 +858,9 @@
     }
 
     function pause() {
+      if(replaying)return;
       if (state.mode !== 'run') return;
+      if(activeRound)rankInputs.push([rankTick,'pause']);
       storeCheckpoint();
       setMode('paused');
       ui.resume.focus({ preventScroll: true });
@@ -881,11 +925,11 @@
     });
 
     function retryRun(){
-      if(state.mode==='menu'||state.queue==='normal')begin();
-      else if(state.queue==='practice')begin('practice');
-      else rankUI.open();
+      if(state.mode==='over'&&state.queue==='practice')begin('practice');
+      else return playFromMenu();
     }
-    ui.play.addEventListener('click',()=>begin());
+    ui.play.addEventListener('click',playFromMenu);
+    byId('play-practice').addEventListener('click',practiceRanked);
     ui['skip-intro'].addEventListener('click',startRun);
     ui.retry.addEventListener('click',retryRun);
     ui['return-menu'].addEventListener('click',()=>setMode('menu'));
@@ -978,7 +1022,6 @@
       };
     }
     window.addEventListener('pagehide',event=>{
-      storeCheckpoint();
       pause();
       if(!event?.persisted&&!activeRound)clearTrack();
     });
@@ -989,7 +1032,7 @@
       const dt = resetClock ? 0 : Math.min(.09,(time-previous)/1000);
       resetClock=false;
       previous = time;
-      if (state.mode === 'run' && !debugManual) {
+      if (state.mode === 'run' && !debugManual && !replaying) {
         remaining += dt;
         while (remaining >= rules.step && state.mode === 'run') {
           step(rules.step);
@@ -1008,7 +1051,7 @@
       state.reducedFlashes=settings.flashes;
       state.beat=smooth(state.beat,soundtrack.react(state.distance),10,dt);
       updateHUD();
-      if (!shop.opened) view.draw(state, time);
+      if (!shop.opened&&!replaying) view.draw(state, time);
       milkLens.paint();
       requestAnimationFrame(frame);
     }
@@ -1019,6 +1062,7 @@
     ui['open-inventory'].disabled = false;
     ui['open-settings'].disabled = false;
     ui['open-rank'].disabled = false;
+    byId('play-practice').disabled=false;
     requestAnimationFrame(frame);
   };
 })();

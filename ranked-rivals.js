@@ -1,6 +1,6 @@
 (() => {
-  const {create,randomFor,seedNumber,speedAt}=window.boyberryRules;
-  const {config,performance}=window.boyberryRankRules;
+  const {randomFor,seedNumber,rules}=window.boyberryRules;
+  const {performance}=window.boyberryRankRules;
   const aliases=['Vela Prisma','Píxel Siete','Nube Lima','Tiza Lunar','Zeta Cobre','Seda Cero',
     'Siroco Menta','Radar Ámbar','Órbita Mora','Neón Tundra','Eco Marfil','Trébol Voltio',
     'Marea Cobalto','Pomelo Luz','Lince Nácar','Nudo Coral','Grillo Solar','Duna Jade','Bruma Delta'];
@@ -21,77 +21,38 @@
       skill:.24+.40*key/21+.25*random(), regularity:.43+.20*key/21+.26*random()
     }));
   }
-  function course(seed,key) {
-    const profile=window.boyberryDifficulty.profile('ranked',key);
-    const power=window.boyberryPowers;
-    const spawner=power.createSpawner(seed,randomFor,profile.powerSpacing);
-    const generator=create(seed,{profile});
-    const route=window.boyberryRoute.create(seed);
-    const planMilk=window.makeBoyberryMilkPlanner();
-    const rows=[
-      {distance:22,safe:1,obstacles:[{lane:1,type:'low'}]},
-      {distance:36,safe:1,obstacles:[{lane:1,type:'high'}]},
-      {distance:50,safe:2,obstacles:[{lane:1,type:'wall'}]}
-    ];
-    while(generator.distance<config.duration*30){
-      const row=generator.next();
-      const projectile=planMilk(row,route);
-      rows.push({...row,projectile,obstacles:projectile?[]:row.obstacles,
-        pickup:spawner.reserve(row,speedAt(row.distance)*window.boyberryRules.limits.turboReserve)});
-    }
-    return rows;
-  }
-  function simulate(round,profiles) {
-    const rows=course(round.seed,round.group);
-    const { definitions, speedBonus }=window.boyberryPowers.config;
-    return profiles.map(profile=>{
-      const random=randomFor(seedNumber([round.season,round.group,round.number,profile.id].join(':')));
+  // Every rival covers the same elapsed time as the player. A seeded steady
+  // pace models execution, while periodic surges and setbacks let places swap.
+  // The ramps and oscillations are bounded and evaluated in constant time.
+  function createRace(round,profiles=round.profiles) {
+    const {initialSpeed,maxSpeed,acceleration}=rules;
+    const rampTime=Math.log(maxSpeed/initialSpeed)/acceleration;
+    const rampMeters=(maxSpeed-initialSpeed)/acceleration;
+    const entrants=profiles.map(profile=>{
+      const random=randomFor(seedNumber([round.seed,profile.id].join(':')));
       const style=styles[profile.style];
-      const form=(random()-.5)*(1-profile.regularity)*.37;
-      let seconds=0,distance=0,errors=0,clean=0,lastHit=-Infinity,previousLane=1;
-      let turbo=0,flight=0,shield=0;
-      for(const row of rows){
-        const velocity=speedAt(distance);
-        const length=row.distance-distance;
-        // Reserve acceleration time and spend the remaining travel budget at
-        // base speed. An opponent cannot gain more speed than a real turbo.
-        const bonus=Math.max(0,turbo-seconds-.35)*velocity*speedBonus;
-        const travel=Math.max(length/(velocity*(1+speedBonus)),(length-bonus)/velocity);
-        if(seconds+travel>=config.duration){
-          const remaining=config.duration-seconds;
-          const boosted=Math.min(remaining,Math.max(0,turbo-seconds-.35));
-          distance=Math.min(row.distance,distance+remaining*velocity+boosted*velocity*speedBonus);
-          seconds=config.duration;
-          break;
-        }
-        seconds+=travel;
-        distance=row.distance;
-        const threats=row.projectile?1:row.obstacles.length;
-        const jumpInDifficulty=Math.min(.09,distance/25000);
-        const mobile=row.obstacles.some(item=>item.type==='mobile')?.03:0;
-        const risk=Math.max(.012,.142-.146*(profile.skill+form)+jumpInDifficulty+
-          style.risk+(threats===2?.028:0)+mobile+Math.abs(previousLane-row.safe)*.009);
-        previousLane=row.safe;
-        const missed=threats>0&&random()<risk&&seconds>=turbo&&seconds>=flight;
-        if(missed&&seconds>=shield){
-          errors++;
-          if(!row.projectile && (seconds-lastHit<4.8||random()<risk*(1.9+style.tempo*3)))break;
-          if(!row.projectile){lastHit=seconds;seconds=Math.min(config.duration,seconds+.25);}
-        }else if(threats){
-          if(missed)shield=0;
-          else if(seconds>=flight)clean++;
-        }
-        if(row.pickup&&random()<style.pickup*(.84+profile.skill*.16)&&seconds<config.duration){
-          const id=row.pickup.id;
-          const expiry=seconds+definitions[id].duration;
-          if(id==='turbo'){turbo=expiry;flight=0;}
-          if(id==='jetpack'){flight=expiry;turbo=0;}
-          if(id==='shield')shield=expiry;
-        }
-        if(seconds>=config.duration)break;
-      }
-      return {id:profile.id,...performance({distance,clean,errors,seconds})};
+      const form=(random()-.5)*(1-profile.regularity)*.17;
+      return {
+        id:profile.id,
+        pace:.83+.23*profile.skill+form+style.tempo*.09,
+        cleanRate:.014+.027*profile.skill-style.risk*.14,
+        errorRate:Math.max(.009,.051-.040*profile.skill+style.risk*.35),
+        amplitude:2+11*(1-profile.regularity)+style.tempo*25,
+        frequency:.071+random()*.054,phase:random()*Math.PI*2,
+        offset:random()
+      };
     });
+    function sample(seconds){
+      const time=Number.isFinite(seconds)?Math.max(0,seconds):0;
+      const base=time<=rampTime?initialSpeed*Math.expm1(time*acceleration)/acceleration:
+        rampMeters+(time-rampTime)*maxSpeed;
+      return entrants.map(({id,pace,cleanRate,errorRate,amplitude,frequency,phase,offset})=>{
+        const momentum=amplitude*(Math.sin(time*frequency+phase)-Math.sin(phase));
+        const distance=Math.min(time*maxSpeed*1.25,Math.max(0,base*pace+momentum));
+        return {id,...performance({distance,clean:distance*cleanRate,errors:time*errorRate+offset,seconds:time})};
+      });
+    }
+    return {sample};
   }
-  window.boyberryRivals={roster,simulate,styles};
+  window.boyberryRivals={roster,createRace,styles};
 })();

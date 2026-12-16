@@ -31,7 +31,7 @@
     '  <div><kbd>↓</kbd><span>Deslizarse</span></div>',
     '  <div><kbd>ESC</kbd><kbd>P</kbd><span>Pausar</span></div>',
     '</div>',
-    '<p class="web-guide-note">En móvil, desliza en la dirección del movimiento. El Ranked y la tienda se abren desde el menú principal. Si la escena tarda en cargar, comprueba la aceleración gráfica del navegador.</p>',
+    '<p class="web-guide-note">En móvil, desliza en la dirección del movimiento. JUGAR inicia Ranked Infinito. Abre CLASIFICACIÓN para entrenar o recuperar tu carrera. Si la escena tarda en cargar, comprueba la aceleración gráfica del navegador.</p>',
     '<button class="web-guide-continue" type="button">▶ VOLVER AL JUEGO</button>'
   ].join('');
   document.body.append(dialog);

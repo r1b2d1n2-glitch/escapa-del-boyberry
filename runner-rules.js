@@ -96,12 +96,13 @@
         // A second pass absorbs the speed gained during the spacing itself.
         distance=Math.max(distance,base+spacing(speed(distance))+.12);
         const difficulty=clamp(distance/900+profile.challenge*.24,0,1.42);
+        const endurance=profile.endurance?clamp((distance-3600)/8400,0,1):0;
         const rest=index>2&&(index+1)%profile.restEvery===0;
-        const double=index>2&&random()<Math.min(.88,.31+difficulty*.30+Math.min(.055,profile.challenge*.055));
+        const double=index>2&&random()<Math.min(.88,.31+difficulty*.30+Math.min(.055,profile.challenge*.055)+endurance*.09);
         const group=double ? (difficulty>.62 ? 5 : 3) : 3;
         const pattern=patterns[rest?8:index<3?index:(double?3:0)+Math.floor(random()*group)];
         let safe=Math.floor(random()*3);
-        if(previous&&safe===previous.safe&&index>2&&random()<.45+difficulty*.25) safe=(safe+1+Math.floor(random()*2))%3;
+        if(previous&&safe===previous.safe&&index>2&&random()<.45+difficulty*.25+endurance*.12) safe=(safe+1+Math.floor(random()*2))%3;
         const occupied=[0,1,2].filter(lane=>lane!==safe);
         if(random()<.5)occupied.reverse();
         let row={distance,safe,name:pattern[0],obstacles:pattern[1].map((type,i)=>({lane:occupied[i],type}))};
@@ -111,7 +112,7 @@
         }
         previous=row;
         index++;
-        distance=row.distance+spacing(speed(row.distance))+profile.padding+random()*3+(rest?2:0);
+        distance=row.distance+spacing(speed(row.distance))+profile.padding-endurance*.65+random()*3+(rest?2:0);
         return row;
       }
     };

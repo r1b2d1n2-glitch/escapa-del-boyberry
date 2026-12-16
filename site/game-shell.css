@@ -135,3 +135,4 @@ body[data-mode="menu"] .club { text-shadow: 0 0 14px #4eff4f73; }
 @media (prefers-reduced-motion: reduce) {
   .web-arcade-shell a, .web-arcade-shell button { transition: none; }
 }
+body[data-mode="over"] { --rank-results-top:calc(clamp(60px,11vh,105px) + 60px); }

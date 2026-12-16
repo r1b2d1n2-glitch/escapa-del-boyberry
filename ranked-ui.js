@@ -1,5 +1,5 @@
 (() => {
-  const {config,leagues,rank,seasonEnd}=window.boyberryRankRules;
+  const {config,leagues,rank,seasonEnd,zone}=window.boyberryRankRules;
   const {styles}=window.boyberryRivals;
   const formatter=new Intl.NumberFormat('es-ES');
   const date=new Intl.DateTimeFormat('es-ES',{dateStyle:'medium',timeStyle:'short'});
@@ -17,6 +17,75 @@
     item.setAttribute('aria-hidden','true');
     return item;
   }
+  const zoneText={promotion:'↑ ZONA DE ASCENSO',danger:'↓ ZONA DE DESCENSO',
+    risk:'! Riesgo de perder PR',neutral:'• Zona neutral'};
+  const mark={promotion:'↑',danger:'↓',risk:'!',neutral:'•'};
+  function decorate(row,entry){
+    const area=zone(entry.place);
+    row.dataset.zone=area;
+    row.dataset.place=entry.place;
+    const icon=node('span',mark[area],'rank-zone-icon');
+    icon.title=zoneText[area];
+    icon.setAttribute('aria-label',zoneText[area]);
+    return icon;
+  }
+  function makeLiveRankUI(panel){
+    const get=id=>document.getElementById(id);
+    const list=get('live-rank-neighbors'), place=get('live-rank-place'), notice=get('live-rank-notice');
+    const slots=[0,1,2].map(()=>{
+      const row=node('li',undefined,'live-rank-row');
+      const position=node('span'), name=node('strong'), points=node('span');
+      row.append(position,name,points);
+      list.append(row);
+      return {row,position,name,points};
+    });
+    let profiles=new Map(), lastZone=null, message='', messageUntil=0;
+    function reset(roster){
+      profiles=new Map(roster.map(profile=>[profile.id,profile.alias]));
+      lastZone=null;message='';messageUntil=0;
+      panel.dataset.zone='neutral';
+      notice.textContent='';
+    }
+    function render(entries,pr,time){
+      const index=entries.findIndex(entry=>entry.id==='player');
+      const player=entries[index],area=zone(player.place);
+      const above=entries[index-1], below=entries[index+1];
+      if(lastZone!==area){
+        const crossing=area==='danger'?'¡ESTÁS EN ZONA DE DESCENSO!':
+          lastZone==='danger'?(area==='promotion'?'¡FUERA DE PELIGRO! ¡ZONA DE ASCENSO!':'¡FUERA DE PELIGRO!'):
+            area==='promotion'&&time>0?'¡ZONA DE ASCENSO!':'';
+        if(crossing){message=crossing;messageUntil=time+3.5;}
+        lastZone=area;
+      }
+      const announcement=time<messageUntil?message:'';
+      if(notice.textContent!==announcement)notice.textContent=announcement;
+      panel.dataset.zone=area;
+      panel.dataset.place=player.place;
+      place.textContent=player.place+' / '+entries.length;
+      get('live-rank-league').textContent=rank(pr).label;
+      const estimated=Math.max(0,Math.min(config.maxPR,pr+player.pr))-pr;
+      get('live-rank-zone').textContent=zoneText[area]+' · '+signed(estimated)+' PR est.';
+      get('live-rank-score').textContent=number(player.score)+' pts · '+number(player.distance)+' m';
+      for(const [i,entry] of [above,player,below].entries()){
+        const {row,position,name,points}=slots[i];
+        row.hidden=!entry;
+        if(!entry)continue;
+        const rowZone=zone(entry.place);
+        row.dataset.zone=rowZone;
+        row.dataset.place=entry.place;
+        row.className='live-rank-row'+(entry.id==='player'?' your-result':'');
+        position.textContent=mark[rowZone]+' '+entry.place+'º';
+        name.textContent=entry.id==='player'?'Tú':profiles.get(entry.id);
+        points.textContent=number(entry.score);
+      }
+      const gap=above?number(above.score-player.score)+' pts al rival de arriba':
+        below?number(player.score-below.score)+' pts de ventaja':'';
+      const risk=area==='danger'?' · Recupera '+(player.place-14)+' '+(player.place===15?'puesto':'puestos'):
+        player.place>=13?' · Zona roja a '+(15-player.place)+' '+(player.place===14?'puesto':'puestos'):'';
+      get('live-rank-gap').textContent=gap+risk;
+    }
+    return {reset,render,show(visible){panel.hidden=!visible;}};
+  }
   function table(entries,profiles,showResults){
     const grid=node('table',undefined,'rank-table');
     const head=node('thead');
@@ -32,7 +101,11 @@
       const profile=byId.get(entry.id);
       if(!player&&!profile)continue;
       const row=node('tr',undefined,player?'your-result':undefined);
-      if(showResults)row.append(node('td',entry.place+'º'));
+      if(showResults){
+        const position=node('td');
+        position.append(decorate(row,entry),node('span',entry.place+'º'));
+        row.append(position);
+      }
       const label=node('th');label.scope='row';
       const avatar=node('span',player?'★':profile.avatar,'rival-avatar');
       avatar.style.setProperty('--league-color',player?'#8cff82':profile.color);
@@ -47,35 +120,53 @@
     const wrap=node('div',undefined,'rank-table-wrap');wrap.append(grid);
     return wrap;
   }
-  function makeRankedUI(progress,{start,practice,resume,abandon,changed}){
+  function makeRankedUI(progress,{practice,resume,abandon,changed}){
     const get=id=>document.getElementById(id);
     const dialog=get('rank-dialog'), contents=get('rank-contents'), status=get('rank-status');
     const tabs=['league','leagues','history','prizes'];
     let current='league', result=null;
     const say=message=>{status.textContent=message;};
+    function renderResults(result,target){
+      target.textContent='';
+      const player=result.entries.find(entry=>entry.id==='player');
+      const previous=rank(result.before), next=rank(result.after);
+      const movement=Math.sign(next.key-previous.key);
+      const total=result.after;
+      target.dataset.movement=movement>0?'up':movement<0?'down':'same';
+      const heading=movement>0?'Ascenso a '+next.label:
+        movement<0?'Descenso a '+next.label:'Resultados de la carrera';
+      target.append(node('h3',heading,'rank-result-title'));
+      if(movement){
+        const particles=node('span',undefined,'rank-result-particles');
+        particles.setAttribute('aria-hidden','true');
+        for(let i=0;i<8;i++){
+          const dot=node('i');
+          dot.style.setProperty('--particle',i);
+          particles.append(dot);
+        }
+        target.append(particles);
+      }
+      const change=signed(total-result.before)+' PR · '+number(total)+' PR';
+      target.append(node('p',player?player.place+'º de '+result.entries.length+' · '+number(player.score)+
+        ' pts · '+number(player.distance)+' m · '+change:'Abandono · '+change));
+      target.append(node('p',previous.label+' → '+next.label+' · Récord '+number(result.record??
+        progress.state.ranked.personalBest)+' pts'));
+      const bar=node('progress');
+      bar.max=100;bar.value=next.progress*100;
+      bar.setAttribute('aria-label','Progreso hacia la siguiente división');
+      target.append(bar,node('p',total===config.maxPR?'PR máximos':
+        number(next.next-total)+' PR para '+rank(next.next).label));
+      if(player)target.append(table(result.entries,result.profiles,true));
+    }
     function draw(tab){
       current=tab;
       const state=progress.state.ranked, currentRank=rank(state.pr), profiles=state.groups[currentRank.key]||[];
       for(const name of tabs)get('rank-nav-'+name).setAttribute('aria-pressed',String(name===tab));
-      get('rank-play').disabled=Boolean(state.pending);
-      get('rank-practice').disabled=Boolean(state.pending);
+      get('rank-practice').disabled=false;
       get('rank-recover').hidden=!state.pending;
       get('rank-resume').disabled=!state.pending||!resume(state.pending,true);
       contents.textContent='';
-      if(tab==='result'){
-        const mine=result.entries.find(entry=>entry.id==='player');
-        const gained=result.after-result.before;
-        const previous=rank(result.before), next=rank(result.after);
-        const title=previous.key<next.key?'Ascenso a '+next.label:
-          previous.key>next.key?'Descenso a '+next.label:'Resultados de la ronda';
-        contents.append(node('h3',title,'rank-result-title'));
-        if(mine)contents.append(node('p',mine.place+'º · '+number(mine.score)+' puntos · '+signed(gained)+' PR'));
-        else contents.append(node('p','Abandono · '+signed(gained)+' PR aplicados'));
-        contents.append(node('p',number(result.after)+' PR · '+next.label+
-          (result.after===config.maxPR?' · Récord personal como próximo objetivo':
-            ' · Próximo umbral '+number(next.next)+' PR')));
-        if(mine)contents.append(table(result.entries,result.profiles,true));
-      }
+      if(tab==='result')renderResults(result,contents);
       if(tab==='league'){
         const heading=node('div',undefined,'rank-overview');
         const detail=node('div');
@@ -100,9 +191,9 @@
             node('span',league.start+'–'+end+' PR'+(index<5?' · IV a I':'')));
           grid.append(item);
         }
-        contents.append(grid,node('p','Las rondas duran hasta 3 minutos. El puesto concede entre +38 y −38 PR. '+
-          'Tu puntuación suma metros y 4 puntos por desafío limpio, hasta 240 puntos extra. '+
-          'Los poderes aparecen con un intervalo un 55 % mayor. Herpes X2 sigue activo en el marcador arcade. '+
+        contents.append(grid,node('p','Clasifica hasta que Trakatra te atrape. El puesto concede entre +38 y −38 PR. '+
+          'La puntuación suma metros y desafíos limpios. Las zonas de ascenso y descenso indican tu posición. '+
+          'Cambias de división al cruzar el umbral de PR. Herpes X2 sigue activo en el marcador arcade. '+
           'Entrenamiento utiliza las reglas Ranked sin cambiar los PR ni otorgar recompensas de temporada.'));
       }
       if(tab==='history'){
@@ -140,16 +231,17 @@
       }catch{say('No se pudo leer el progreso.');if(!dialog.open)dialog.showModal();}
     }
     async function action(run){
-      get('rank-play').disabled=get('rank-practice').disabled=true;
+      get('rank-practice').disabled=get('rank-resume').disabled=get('rank-abandon').disabled=true;
+      say('Preparando carrera…');
       try{
         if(await run())dialog.close();
         else {await progress.refreshRanked();draw(current);say('La ronda sigue pendiente.');}
       }catch(error){draw(current);say(error.message||'No se pudo guardar la ronda.');}
+      finally{get('rank-abandon').disabled=false;}
     }
     for(const tab of tabs)get('rank-nav-'+tab).addEventListener('click',()=>draw(tab));
     get('open-rank').addEventListener('click',()=>open());
     get('close-rank').addEventListener('click',()=>dialog.close());
-    get('rank-play').addEventListener('click',()=>action(start));
     get('rank-practice').addEventListener('click',()=>action(practice));
     get('rank-resume').addEventListener('click',()=>action(()=>resume(progress.state.ranked.pending)));
     get('rank-abandon').addEventListener('click',async()=>{
@@ -192,7 +284,8 @@
     get('gameover-rank').addEventListener('click',()=>open(result?'result':'league',result));
     get('rank-skip').addEventListener('click',()=>dialog.classList.add('skip-motion'));
     dialog.addEventListener('close',()=>dialog.classList.remove('skip-motion'));
-    return {get opened(){return dialog.open;},open,remember(value){result=value;}};
+    return {get opened(){return dialog.open;},open,renderResults,remember(value){result=value;}};
   }
   window.makeBoyberryRankedUI=makeRankedUI;
+  window.makeBoyberryLiveRankUI=makeLiveRankUI;
 })();

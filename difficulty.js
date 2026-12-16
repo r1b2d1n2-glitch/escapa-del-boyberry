@@ -9,10 +9,10 @@
     normal:Object.freeze({ restEvery:8, padding:4.7, powerSpacing:1, challenge:0 }),
     ranked:Object.freeze({ restEvery:10, padding:2.6, powerSpacing:1.55, challenge:1 })
   });
-  function profile(mode, division=0) {
+  function profile(mode, division=0, version=2) {
     if(mode==='normal')return profiles.normal;
     const progression=Math.max(0,Math.min(21,division))/21;
-    return { ...profiles.ranked, challenge:1+progression, padding:profiles.ranked.padding-.85*progression };
+    return { ...profiles.ranked, endurance:version>=2, challenge:1+progression, padding:profiles.ranked.padding-.85*progression };
   }
   window.boyberryDifficulty={ limits, profiles, profile };
 })();

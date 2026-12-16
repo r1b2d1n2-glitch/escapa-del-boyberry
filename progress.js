@@ -263,8 +263,8 @@
           const credit = whole(coins);
           const awarded = Math.min(credit,MAX_COINS-state.coins);
           state.coins += awarded;
-          if (!competitive && Number.isFinite(distance)) state.best = Math.max(state.best,Math.min(MAX_COINS,Math.floor(distance)));
-          if (!competitive && Number.isFinite(score)) state.bestScore = Math.max(state.bestScore,Math.min(MAX_COINS,Math.floor(score)));
+          if (Number.isFinite(distance)) state.best = Math.max(state.best,Math.min(MAX_COINS,Math.floor(distance)));
+          if (Number.isFinite(score)) state.bestScore = Math.max(state.bestScore,Math.min(MAX_COINS,Math.floor(score)));
           state.rewards.push(runId);
           state.rewards = state.rewards.slice(-64);
           return result ? {coins:awarded,result} : awarded;
